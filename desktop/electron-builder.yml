@@ -17,6 +17,7 @@ electronFuses:
   onlyLoadAppFromAsar: true
   enableEmbeddedAsarIntegrityValidation: true
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64]
@@ -29,6 +30,7 @@ nsis:
   createStartMenuShortcut: true
   language: '3082'
 linux:
+  icon: build/icon.png
   target:
     - target: AppImage
       arch: [x64]
