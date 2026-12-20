@@ -102,7 +102,7 @@ function registrarIpc(): void {
 
 function crearVentana(): void {
   const ventana = new BrowserWindow({
-    title: 'FELCR',
+    title: 'FEL Costa Rica',
     width: 1200,
     height: 800,
     minWidth: 960,

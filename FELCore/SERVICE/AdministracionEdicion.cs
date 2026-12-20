@@ -34,6 +34,13 @@ namespace FELWPF.SERVICE
         public string NitCertificador { get; set; }
         public string EndPoint { get; set; }
         public string EndPointImpresion { get; set; }
+        public string MakeXmlEndpoint { get; set; }
+        public string SendXmlEndpoint { get; set; }
+        public string GetDocumentEndpoint { get; set; }
+        public string GetDgtResponseEndpoint { get; set; }
+        // Legacy Certificador.Key (Client ID del IdP) y Certificador.SecurityKey (URL para obtener el token)
+        public string ClienteId { get; set; }
+        public string UrlToken { get; set; }
         public bool Estado { get; set; }
         // Solo escritura: vacios = no cambian
         public string UsuarioWs { get; set; }

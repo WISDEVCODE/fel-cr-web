@@ -1,109 +1,85 @@
 # CLAUDE.md
 
-Guía para Claude Code al trabajar en este repositorio.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Qué es
 
-Sistema de facturación electrónica (FEL) para Guatemala. Toma los documentos pendientes de Aspel SAE (SQL Server), arma el XML GT_Documento, lo firma y certifica con un proveedor autorizado (Infile, Megaprint, Guatefacturas, Cofidi), y guarda el resultado en la base `FEL` y en la bitácora por documento.
+FEL Costa Rica: facturación electrónica para Aspel SAE (SQL Server). Lee documentos pendientes de la base SAE de cada empresa, arma el XML de Hacienda v4.4, lo envía a un certificador y guarda el resultado en la base `FELCR`. Las pantallas de administración y el monitor son un cliente Electron que solo habla con la API local.
 
-Componentes:
-- **Librerías netstandard2.0** (`DTECore`, `ServiceCore`, `FELCore`): corren en Windows y Linux.
-- **`FELWorker`** (.NET 10): servicio que procesa la cola de firma y expone la API local JWT en `127.0.0.1:5180`.
-- **`desktop/`** (Electron + React): solo habla con la API del worker. Nunca toca SQL.
+Estado actual: la capa de datos y la administración están sobre el esquema legacy de este repo (`database/Legacy/`). El generador XML y el envío al certificador **son stubs** (`TransactionService`, `GeneradorFacturaElectronicaStub`, `CertificadorCrStub`): los documentos no se firman todavía.
 
-La WPF (`FELWPF`) fue retirada de este repositorio; su mantenimiento está en el repositorio original. Los nombres de dominio y los comentarios están en español: mantén esa convención.
+## Comandos
 
-## Build y pruebas
+Desde la raíz:
 
-- Librerías y pruebas (Linux, macOS o Windows):
-  - `dotnet build FELCoreTests/FELCoreTests.csproj -c Release`
-  - `dotnet test FELCoreTests/FELCoreTests.csproj -c Release`
-- Worker: `dotnet build FELWorker/FELWorker.csproj -c Release`
-- Escritorio (en `desktop/`): `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-- Las pruebas de `FELCoreTests` no necesitan red ni base de datos. Las que dependen de los certificadores reales deben marcarse para no correr sin credenciales.
-- CI (`.github/workflows/dotnet-desktop.yml`, en `ubuntu-latest`): compila y prueba las librerías y el worker con .NET 10, sube las DLL y corre typecheck, lint, pruebas y build del escritorio con Node 24. No se compila nada de .NET Framework.
-- No hay configuración de linter ni formateador para .NET.
+- Compilar: `dotnet build FELCR.slnx`
+- Pruebas de librerías (MSTest, sin red ni base): `dotnet test FELCR.slnx`
+- Una sola prueba: `dotnet test FELCR.slnx --filter "FullyQualifiedName~HaciendaStubTests"` (o `~NombreDelMetodo`)
+- Worker (API en `127.0.0.1:5180`): `dotnet run --project FELWorker`
+- Importar `Configuration.cfg` desde un token: `printf '<clave>\n' | dotnet run --project FELWorker -- --importar-cfg --token-archivo <ruta> --usuario-sql <usuario>` (la clave se lee de stdin cuando no hay consola). El token debe traer `Sistema == "FELCR"`.
 
-## Estructura y dependencias
+En `desktop/` (Node 24):
 
-```
-FELWorker (.NET 10: SignWorker, API JWT, migraciones EF, arranque)
- ├─> FELCore     (netstandard2.0: CONTROLLER, DAO, MODEL, SERVICE, SAT, Guatefac, SEGURIDAD, HELPER, Connected Services)
- ├─> DTECore     (netstandard2.0: XML GT_Documento, addendas, AddOns)
- └─> ServiceCore (netstandard2.0: clientes de certificadores, base Service.cs, Megaprint)
-FELCoreTests -> FELCore, DTECore, ServiceCore (MSTest)
-desktop/     (Electron + React; habla solo con la API del worker)
-```
+- `npm ci` y, si Electron no quedó instalado, `node node_modules/electron/install.js`
+- `npm run typecheck`, `npm run lint`, `npm test` (Vitest; una prueba: `npx vitest run src/main/sesion.test.ts`), `npm run build`
+- `npm run dev` abre la app con Vite en `localhost:5173`. En Linux sin sandbox SUID: `npx electron-vite dev -- --no-sandbox`
 
-Carpetas de SQL en `database/`:
-- `Upgrade/`: scripts por ticket (`US_128.sql`, `US_129.sql`, `US_130.sql`...). Son idempotentes. El worker los incrusta como recursos (`FELWorker.csproj`) y los aplica con migraciones EF y el arranque.
-- `Downgrade/`: reversiones de esquema, a mano.
-- `Procedures/`, `Structure/`, `Stored Procedures/`: definiciones de referencia (el origen de US_129 es `Stored Procedures/original-procedures.sql`).
+La base de desarrollo es un SQL Server local (`127.0.0.1,1433`, usuario `aspel`). No hay migraciones de prueba aisladas: los scripts son idempotentes y se pueden correr dos veces para verificarlo.
 
-## Arranque del worker
+## Arquitectura
 
-`FELWorker/Program.cs` ejecuta, en este orden:
+**Proyectos** (`FELCR.slnx`):
+- `FELCore` (netstandard2.0): DAO parametrizado (`DAO/`), modelos (`MODEL/`), servicios de administración y de transacciones (`SERVICE/`), seguridad de claves y cifrado (`SEGURIDAD/`).
+- `DTECore` (netstandard2.0): contrato del generador Hacienda (`Hacienda/IGeneradorHacienda`) y su stub.
+- `ServiceCore` (netstandard2.0): base `Service.cs` para certificadores y `CertificadorCr/CertificadorCrStub`.
+- `FELWorker` (net10.0): host, `SignWorker` (ciclo de firma), API JWT (`Api/`), migraciones EF y arranque (`Migraciones/`).
+- `FELCoreTests` (MSTest).
+- `desktop/`: Electron + React. Ver la sección de escritorio.
 
-1. Modos de línea de comandos: `--importar-cfg`, `--migrar-claves` (salen al terminar).
-2. `ArranqueFel.Ejecutar` (`FELWorker/Migraciones/ArranqueFel.cs`):
-   - Sin `Configuration.cfg`: en consola pide usuario y clave de SQL, y el token. Sin consola, registra el aviso y sale con código 1.
-   - Crea la base `FEL` si no existe (conexión a `master`). Requiere permiso para crear bases.
-   - Llama a `MigracionesFel.Aplicar`.
-3. `MigracionesFel.Aplicar`: migraciones EF (`FelDbContext`, historial en `__EFMigrationsHistory`) con `US128_BitacoraDocumento` y `US130_TablasFel`; luego aplica `US_129` (procedimientos) en cada arranque. Cada paso registra su error y no detiene la API.
-4. `SemillaInicial.Aplicar`: columnas de permisos, rol ADMIN, usuario admin, certificadores. Idempotente.
-5. API (`Api:Url`) y `SignWorker` si `SignWorker:Habilitado` es `true`.
+**Arranque del worker** (`FELWorker/Program.cs`, en orden):
+1. `ArranqueFel`: si falta `Configuration.cfg`, en consola lo pide; sin consola sale con código 1. Crea la base `FELCR` si no existe.
+2. `MigracionesFel`: `Database.Migrate()` con las migraciones EF `US128` (bitácora), `US130` (esquema legacy), `US131` (endpoints del certificador); después ejecuta `US_129` (procedimientos legacy) en cada arranque.
+3. `SemillaInicial`: rol ADMIN, usuario `admin` y el certificador `CYBERFUEL` con sus endpoints de sandbox. Idempotente; los endpoints solo se llenan si están vacíos.
+4. API y `SignWorker`.
 
-`US_129` crea procedimientos **con datos ficticios** para los documentos (`cusp_FEL_WIS_FACT`, `FCAM`, `NCRE`, `NDEB`, `NABN`) y pendientes vacíos. Si la base de un cliente no tiene los procedimientos reales de SAE, el worker podría certificar documentos reales con datos inventados. No lo cambies sin revisar esto con el responsable.
+**Migraciones.** Un script nuevo en `database/Upgrade/US_NNN.sql` necesita tres cosas: `EmbeddedResource` en `FELWorker.csproj`, una clase `[Migration]` en `FELWorker/Migraciones/` que llame `ScriptsSql.Lotes("US_NNN")`, y el número siguiente. No edites scripts ya aplicados: EF no vuelve a correr una migración registrada en `__EFMigrationsHistory`, así que los cambios van en un script nuevo. `US_129` es la excepción: son `CREATE OR ALTER` y corre en cada arranque.
 
-## Flujo de emisión
+**Modelo de datos.** Son las tablas legacy de `database/Legacy/SM1-2025-04-5 - Create Tables.sql` (`Certificador`, `Company`, `Subsidiary`, `Role`, `User`, `Document`, `Setting`) más columnas agregadas por `US_130` y `US_131`, y la bitácora `BITACORA_DOCUMENTO` (`US_128`). Los procedimientos legacy (`cusp_FEL_WIS`, `cusp_WIS_FEL_FACT_Get`, `cusp_WIS_FEL_FEXP_Get`, `cusp_WIS_FEL_NCRE_Get`, `FEL_GetPendings`) conservan su nombre: son el contrato con SAE. Los nombres de columna legacy se mapean a los nombres de la API con alias en SQL (`Name AS Nombre`, `State AS Estado`, `CanCancel AS PuedeAnular`...).
 
-1. **Lectura.** `SignWorker` llama a `TransactionService.Certificacion()` (`FELCore/SERVICE/TransactionService.cs`). Los pendientes salen de `WIS_GETPENDIENTES`; los datos del documento, de los procedimientos `cusp_FEL_WIS_*` (SAE). Los valores llegan como `DataTable`.
-2. **Reserva.** `pendientes.TakeTransacction` reserva el documento para que dos equipos no lo firmen.
-3. **XML.** `GenerateDocument.GenerarXML` (con `BaseXmlGenerator` e `IDocumentRequestGenerator` por proveedor) arma el GT_Documento. Los importes y los impuestos vienen del procedimiento; no se recalculan en C#, según la decisión de la versión 1.1.4.3.
-4. **Bitácora (request).** `BitacoraDocumento.RegistrarRequest` guarda el XML enviado.
-5. **Proveedor.** Firma y certificación por `InfileService`, `MegaprintService`, `CofidiService`, `FELCore/Guatefac`. Las clases de `ServiceCore` (base `Service.cs`) son el patrón de cliente.
-6. **Respuesta.** `CertificateInfile`, `CertificateMegaprint` y la rama de Cofidi guardan el XML de respuesta (`BitacoraDocumento.GuardarRespuesta`) y el PDF en `RutaPDF`.
-7. **Resultado.** `TransactionModel.ActionTransactions` actualiza el estatus del documento en `DOCUMENTOS` (`ACEPTADA` o `RECHAZADA`) y `BitacoraDocumento.RegistrarResultado` guarda estatus, UUID y mensaje.
+Mapeos que no son obvios:
+- `Certificador.Key` guarda el Client ID y `SecurityKey` la URL del token.
+- `Certificador.PrintEndPoint` es la URL de impresión (PDF).
+- `Role` no trae banderas de cliente: `CanQueryClients`, `CanCreateClients`, `CanDiscard` se agregaron en `US_130`.
+- `User.FullName` reemplaza nombre y apellido.
 
-Anulación: `AnulacionInfile`, `AnulacionMegaprint`, `AnulacionCofidi` y sus versiones manuales en `TransactionService`, con `WIS_GETANULACION` para los datos. Las anulaciones todavía no tienen fila propia en la bitácora.
+**Acceso a SAE.** La base SAE de cada empresa es `Company.DBSAE` y su sufijo `Company.SuffixTable`. Como no se pueden parametrizar nombres de base ni de tabla, `SaeClientes` los valida con regex antes de armar `[base].[dbo].[CLIE{sufijo}]`. Cualquier consulta nueva a SAE debe seguir ese patrón.
 
-Bitácora: tabla `BITACORA_DOCUMENTO`, una fila por intento de certificación. Un fallo al escribirla nunca detiene la emisión: se registra en el log de archivo.
+**Flujo de emisión (pendiente de implementar).** `SignWorker` → `TransactionService.Certificacion()` (stub) → debería leer pendientes con `FEL_GetPendings`, leer el documento con `cusp_FEL_WIS`, generar con `IGeneradorHacienda`, certificar con un `Service` de `ServiceCore`, y registrar request/respuesta en `BITACORA_DOCUMENTO`. Hoy el ciclo no cambia ningún documento.
 
-Logs operativos: `HandleCgf.SaveLog`, en `LogDirectory\Logs\LogAAAAMMDD.log`. `LectorLogs` los lee para la pantalla de Logs.
+**API y permisos.**
+- Endpoints en `FELWorker/Api/*.cs`. Cada uno declara `RequireAuthorization(Permisos.X)`; las constantes están en `Contratos.cs` y las banderas del rol se traducen en `AuthEndpoints.PermisosDelRol`.
+- Errores: `{ codigo, mensaje }`, mensaje en español.
+- Una cuenta con clave inicial recibe token sin permisos (`debe_cambiar_clave`) hasta cambiarla.
+- `TransaccionesEndpoints` usa `Document`; las acciones `retry` y `discard` solo cambian los estados permitidos (ver `TransactionModel.AccionTransaction`).
 
-## API y permisos
-
-- Endpoints en `FELWorker/Api/*.cs`. Cada uno declara su permiso con `RequireAuthorization(Permisos.X)`. Las constantes están en `Contratos.cs`.
-- Los permisos salen de las banderas del rol (`AuthEndpoints.PermisosDelRol`). Para agregar un permiso: columna en `ROLE` (en `SemillaInicial` y en el script de upgrade), mapeo en `PermisosDelRol`, política en `Program.cs`, constante en `Contratos.cs`.
-- Logs y Configuración: solo para el rol llamado `ADMIN`, sin importar sus banderas.
-- Errores de la API: `{ codigo, mensaje }`, con el mensaje en español.
-
-## Escritorio
-
-- El proceso principal (`desktop/src/main/`) es el único que hace HTTP y guarda el token. `rutas.ts` es la allowlist: una ruta fuera de la lista se rechaza.
-- `preload` expone solo `window.fel`. El renderizador no tiene acceso a Node ni a SQL.
-- La conexión es solo `http` a loopback. El modo de red con HTTPS y huella fijada está pendiente.
-- Las pantallas están en `desktop/src/renderer/paginas/`: Documentos, Usuarios, Roles, Empresas, Sucursales, Certificadores, Clientes, Configuración, Logs, VisorPdf.
+**Escritorio.**
+- `desktop/src/main/`: único proceso con HTTP y token. `rutas.ts` es la allowlist: cualquier ruta fuera de ella se rechaza antes de salir a la red.
+- `desktop/src/preload/`: expone solo `window.fel`.
+- `desktop/src/shared/contrato.ts`: tipos de la API y `PERMISOS` (los nombres de claim). Si cambias un DTO de la API, cambia también el contrato y el formulario.
+- `desktop/src/renderer/paginas/`: pantallas. Los títulos, menús y columnas siguen los nombres del WPF original (ver `git show 552bf53^:Views/`).
 
 ## Configuración y secretos
 
-- Rutas en `FELWorker/appsettings.json`: `LogDirectory`, `RutaPDF`, `CfgPath`, `Api:Url`, `Api:RutaClave`, `SignWorker:Habilitado`, `Simulacion:Habilitada`.
-- `Configuration.cfg` (junto al ejecutable) guarda la conexión y el token, cifrados con `EncriptarDatos`/`DesencriptarDatos`. La llave de la API es `api-jwt.key`, también junto al ejecutable.
-- Nunca pongas credenciales en el código, en `appsettings.json` ni en los scripts. Las credenciales de certificadores y las llaves de empresa se capturan desde la aplicación.
-- `.gitignore` excluye `Configuration.cfg`, `api-jwt.key` y los archivos de token. Revisa antes de cada commit.
+- `FELWorker/appsettings.json`: `LogDirectory`, `RutaPDF`, `Api:Url`, `Api:RutaClave`. La ruta `C:\ASPEL\FELCR` no existe en Linux: el worker crea una carpeta `C:` dentro del directorio de ejecución; bórrala antes de commitear.
+- `Configuration.cfg` (junto al ejecutable) guarda la conexión SQL y el token. `api-jwt.key` es la llave de la API. Ambos están en `.gitignore`.
+- Las credenciales de certificadores se capturan desde el CRUD y se guardan en `Certificador` (texto plano hoy: `CifradoInstalacion` existe pero no está conectado; es bloqueante para producción).
+- Nunca pongas credenciales en el código, en scripts ni en `appsettings.json`.
 
 ## Cosas que muerden
 
-- **Procedimientos de ejemplo (US_129).** Ver la sección de arranque. Son el riesgo operativo más grande del repo.
-- **Routing de empresa fijo.** `getCompanyNoForCnn` en `controlDocumentoElectrónico` tiene "Policintas" en el código. Revísalo antes de agregar una empresa.
-- **Estado estático compartido.** `controlDocumentoElectrónico` usa `static` mutable (`totalImpuesto`, `FraseMedicamento`). `TransactionService._nit` también es estático y lo comparten tareas paralelas. Reinícialos por documento o corrige la condición de carrera al tocar ese código.
-- **Constantes sensibles en código.** `TransactionService` tiene una constante `CLAVE` y `Seguridad.cs` tiene una llave AES fija para el cifrado legado. No las copies ni las amplíes; su reemplazo está pendiente.
-- **Cifrado de instalación sin conectar.** `CifradoInstalacion` (PBKDF2 y AES-GCM) está listo, pero las credenciales todavía no lo usan.
-- **Scripts de base.** Un script nuevo en `database/Upgrade/`, sin editar los publicados. La numeración actual (`US_128` a `US_130`) es secuencial y no corresponde a tickets reales; confirma el número con el responsable antes de crear uno.
-- **Proxies WCF** en `FELCore/Connected Services/` se generan con `dotnet-svcutil --sync` desde el WSDL de cada carpeta. No edites `Reference.cs`. El WSDL de Infile importa su XSD desde una URL: apunta a la copia local antes de generar. Los enlaces y los bindings están en `ClientesWS.cs`.
-- **Nombres en español.** Usa `NIT`, `serie`, `numero`, `clase` y los nombres de documento del país, igual que el código que los rodea.
-- **Referencias a la WPF.** No queda código WPF en este repo. Si una documentación menciona `VIEW/`, `wdwMainWindow` o `ScriptMaster`, es anterior a la migración: no las uses como guía.
-
-## Colaboración
-
-Ver `README.md`, sección "Colaboración": `dev` es la rama base, los temas salen con prefijo `feature/` o `fix/`, los commits van en español con prefijo de tipo, y `master` solo recibe merges desde `dev` cuando una versión está lista.
+- **`US_129` tiene nombres `cusp_FEL_*`** a propósito (contrato legacy). No los renombres sin acordarlo con SAE.
+- **Retiro de GT.** Infile, Megaprint, Guatefac, Cofidi y `DataAction` ya no existen. Si encuentras referencias en `docs/` o en `.github/workflows/release.yml`, son anteriores a la migración.
+- **Estados de documento:** `PENDIENTE`, `EN-PROCESO`, `ACEPTADO`, `RECHAZADO`, `DESCARTADO`, `ANULADA`. El escritorio y `TransactionModel` deben usar los mismos.
+- **Los dos `.csproj` de librerías** no tienen `AssemblyInfo.cs`: lo genera el SDK. No lo agregues.
+- **Carpeta `desktop/.claude/`** viene del repo de Guatemala (skills de diseño). No es configuración de este repo.
+- **Ramas.** `dev` es la base de trabajo; `master` solo recibe merges al final, por decisión del equipo.

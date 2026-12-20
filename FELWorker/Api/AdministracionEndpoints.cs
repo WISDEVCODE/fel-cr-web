@@ -20,6 +20,7 @@ namespace FELWorker.Api
         int IdEmpresa, string Nombre, string CodigoEstablecimiento, string CodigoPostal, string Pais, string CarpetaSucursal, bool Estado);
     public sealed record CertificadorSolicitud(
         string Nombre, string NombreComercial, string NitCertificador, string EndPoint, string EndPointImpresion,
+        string ClienteId, string UrlToken, string MakeXmlEndpoint, string SendXmlEndpoint, string GetDocumentEndpoint, string GetDgtResponseEndpoint,
         bool Estado, string UsuarioWs, string PasswordWs);
     public sealed record RolSolicitud(
         string Nombre, bool Estado,
@@ -110,7 +111,10 @@ namespace FELWorker.Api
                 var e = s == null ? null : new CertificadorEdicion
                 {
                     Nombre = s.Nombre?.Trim(), NombreComercial = s.NombreComercial?.Trim(), NitCertificador = s.NitCertificador?.Trim(),
-                    EndPoint = s.EndPoint?.Trim(), EndPointImpresion = s.EndPointImpresion?.Trim(), Estado = s.Estado,
+                    EndPoint = s.EndPoint?.Trim(), EndPointImpresion = s.EndPointImpresion?.Trim(),
+                    ClienteId = s.ClienteId?.Trim(), UrlToken = s.UrlToken?.Trim(),
+                    MakeXmlEndpoint = s.MakeXmlEndpoint?.Trim(), SendXmlEndpoint = s.SendXmlEndpoint?.Trim(),
+                    GetDocumentEndpoint = s.GetDocumentEndpoint?.Trim(), GetDgtResponseEndpoint = s.GetDgtResponseEndpoint?.Trim(), Estado = s.Estado,
                     UsuarioWs = s.UsuarioWs, PasswordWs = s.PasswordWs,
                 };
                 var errores = AdministracionValidacion.Certificador(e);

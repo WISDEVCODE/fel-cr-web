@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
-import { LogoMark } from '@/components/brand/logo-mark'
+import { BanderaCostaRica, LogoMark } from '@/components/brand/logo-mark'
 import {
   Sidebar,
   SidebarContent,
@@ -58,7 +58,10 @@ export function AppSidebar() {
         <div className="flex min-w-0 items-center gap-2.5 px-1 py-1 group-data-[collapsible=icon]:px-0">
           <LogoMark size="sm" />
           <div className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="font-heading text-[15px] font-semibold tracking-[-0.02em]">FELCR</span>
+            <span className="flex items-center gap-1.5 font-heading text-[15px] font-semibold tracking-[-0.02em]">
+              FEL
+              <BanderaCostaRica className="text-[0.75rem]" />
+            </span>
             <span className="truncate text-[11px] text-muted-foreground">Facturación electrónica</span>
             <VersionApp className="text-[11px]" />
           </div>

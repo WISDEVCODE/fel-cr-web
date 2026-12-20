@@ -15,7 +15,8 @@ import { EstadoActivo } from './Estado'
 type Fila = Record<string, unknown> & { id: number; estado: boolean }
 
 const VACIO = {
-  nombre: '', nombreComercial: '', nitCertificador: '', endPoint: '', endPointImpresion: '', usuarioWs: '', passwordWs: '',
+  nombre: '', nombreComercial: '', nitCertificador: '', endPoint: '', endPointImpresion: '', makeXmlEndpoint: '', sendXmlEndpoint: '', getDocumentEndpoint: '', getDgtResponseEndpoint: '',
+  clienteId: '', urlToken: '', usuarioWs: '', passwordWs: '',
 }
 type Form = typeof VACIO
 
@@ -53,6 +54,12 @@ export function Certificadores() {
     nitCertificador: String(f['nitCertificador'] ?? ''),
     endPoint: String(f['endPoint'] ?? ''),
     endPointImpresion: String(f['endPointImpresion'] ?? ''),
+    makeXmlEndpoint: String(f['makeXmlEndpoint'] ?? ''),
+    sendXmlEndpoint: String(f['sendXmlEndpoint'] ?? ''),
+    getDocumentEndpoint: String(f['getDocumentEndpoint'] ?? ''),
+    getDgtResponseEndpoint: String(f['getDgtResponseEndpoint'] ?? ''),
+    clienteId: String(f['clienteId'] ?? ''),
+    urlToken: String(f['urlToken'] ?? ''),
     usuarioWs: '',
     passwordWs: '',
   })
@@ -130,8 +137,14 @@ export function Certificadores() {
           {campo('nombre', 'Nombre')}
           {campo('nombreComercial', 'Nombre comercial')}
           {campo('nitCertificador', 'Identificación del certificador')}
-          <div className="col-span-2">{campo('endPoint', 'URL del servicio')}</div>
-          <div className="col-span-2">{campo('endPointImpresion', 'URL de impresión')}</div>
+          <div className="col-span-2">{campo('endPoint', 'URL de API de recepción / firma')}</div>
+          <div className="col-span-2">{campo('urlToken', 'URL para obtener el token (IdP)')}</div>
+          {campo('clienteId', 'Client ID')}
+          <div className="col-span-2">{campo('makeXmlEndpoint', 'URL para armar el XML')}</div>
+          <div className="col-span-2">{campo('sendXmlEndpoint', 'URL para enviar el XML')}</div>
+          <div className="col-span-2">{campo('getDocumentEndpoint', 'URL de consulta de documento')}</div>
+          <div className="col-span-2">{campo('getDgtResponseEndpoint', 'URL de consulta ante Hacienda (DGT)')}</div>
+          <div className="col-span-2">{campo('endPointImpresion', 'URL de impresión (PDF)')}</div>
           {campo('usuarioWs', 'Usuario del certificador (solo escritura)')}
           {campo('passwordWs', 'Clave del certificador (solo escritura)', 'password')}
         </div>

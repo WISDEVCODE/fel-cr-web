@@ -1,8 +1,8 @@
 # Empaqueta lo que produce `npm run build` (out/). Windows: instalador NSIS, solo x64, sin firma por ahora.
 # Linux: AppImage x64. Sin actualizacion automatica (sin `publish`): el equipo de sistemas instala cada version.
-appId: com.fel.guatemala.desktop
-productName: FEL Guatemala
-copyright: FEL Guatemala
+appId: com.fel.costarica.desktop
+productName: FEL Costa Rica
+copyright: FEL Costa Rica
 directories:
   output: dist
 files:

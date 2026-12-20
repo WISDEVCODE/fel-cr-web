@@ -410,3 +410,7 @@ Configuration.cfg
 api-jwt.key
 *.token.txt
 felw-token*.txt
+
+# Respaldos de bases de clientes (datos sensibles, no se versionan)
+*.BAK
+*.bak

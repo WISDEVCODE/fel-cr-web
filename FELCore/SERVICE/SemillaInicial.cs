@@ -16,6 +16,16 @@ namespace FELWPF.SERVICE
         public const string ClaveAdminInicial = "admin";
         public const string CertificadorCr = "CYBERFUEL";
 
+        // Columna legacy de Certificador -> URL del ambiente de pruebas (sandbox .44). PrintEndPoint es la URL de impresion (PDF).
+        private static readonly (string Columna, string Url)[] EndpointsCyberfuel =
+        {
+            ("MakeXmlEndpoint", "https://www.ComprobantesElectronicosCR.com/api/makeXML.stag.44"),
+            ("SendXmlEndpoint", "https://www.ComprobantesElectronicosCR.com/api/sendXML.stag.44"),
+            ("GetDocumentEndpoint", "https://www.ComprobantesElectronicosCR.com/api/consultadocumento.stag.44"),
+            ("GetDgtResponseEndpoint", "https://www.ComprobantesElectronicosCR.com/api/consultahacienda.stag.44"),
+            ("PrintEndPoint", "https://www.ComprobantesElectronicosCR.com/api/consultapdf.stag.44"),
+        };
+
         public static List<string> Aplicar()
         {
             var acciones = new List<string>();
@@ -33,6 +43,13 @@ namespace FELWPF.SERVICE
             else
             {
                 acciones.Add("Certificador CYBERFUEL ya existe");
+            }
+            // Endpoints publicos de CYBERFUEL (ambiente de pruebas). Solo llenan campos vacios: un cambio hecho desde el CRUD se respeta.
+            foreach (var (columna, url) in EndpointsCyberfuel)
+            {
+                dao.EscalarParametrizado(
+                    $"UPDATE [dbo].[Certificador] SET [{columna}] = @Url WHERE Name = @Nombre AND ISNULL([{columna}], '') = ''; SELECT 1;",
+                    new SqlParameter("@Url", url), new SqlParameter("@Nombre", CertificadorCr));
             }
 
             // El rol ADMIN siempre tiene todos los permisos (tambien en bases que ya lo tenian)

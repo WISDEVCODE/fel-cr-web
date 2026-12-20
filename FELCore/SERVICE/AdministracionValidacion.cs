@@ -82,7 +82,13 @@ namespace FELWPF.SERVICE
             Largo(errores, "El nombre comercial", e.NombreComercial, 100, false);
             Largo(errores, "El NIT del certificador", e.NitCertificador, 100, false);
             Largo(errores, "La URL del servicio", e.EndPoint, 100, false);
-            Largo(errores, "La URL de impresion", e.EndPointImpresion, 100, false);
+            Largo(errores, "La URL de impresion", e.EndPointImpresion, 255, false);
+            Largo(errores, "La URL para armar el XML", e.MakeXmlEndpoint, 255, false);
+            Largo(errores, "La URL para enviar el XML", e.SendXmlEndpoint, 255, false);
+            Largo(errores, "La URL de consulta de documento", e.GetDocumentEndpoint, 255, false);
+            Largo(errores, "La URL de consulta ante Hacienda", e.GetDgtResponseEndpoint, 255, false);
+            Largo(errores, "El cliente ID del certificador", e.ClienteId, 100, false);
+            Largo(errores, "La URL del token", e.UrlToken, 100, false);
             Largo(errores, "El usuario del certificador", e.UsuarioWs, 100, false);
             Largo(errores, "La clave del certificador", e.PasswordWs, 100, false);
             return errores;

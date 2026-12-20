@@ -189,7 +189,7 @@ function Sidebar({
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Navegación</SheetTitle>
-            <SheetDescription>Menú de navegación de FELCR.</SheetDescription>
+            <SheetDescription>Menú de navegación de FEL.</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>

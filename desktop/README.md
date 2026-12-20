@@ -1,4 +1,4 @@
-# FEL Guatemala: cliente de escritorio
+# FEL Costa Rica: cliente de escritorio
 
 Aplicacion Electron + React. Solo habla con la API de FELWorker (`http://127.0.0.1:5180` por defecto).
 El proceso principal guarda la sesion y es el unico que hace HTTP: el renderer solo pide acciones de una lista cerrada.

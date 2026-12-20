@@ -264,7 +264,7 @@ namespace FELWPF.SERVICE
             if (Contar("[dbo].[Certificador]", id) == 0) return NoEncontrado("El certificador no existe.");
             var sets = new List<string>
             {
-                "Name = @Nombre", "CommercialName = @NombreComercial", "Nit = @Nit", "EndPoint = @EndPoint", "PrintEndPoint = @EndPointImpresion", "State = @Estado",
+                "Name = @Nombre", "CommercialName = @NombreComercial", "Nit = @Nit", "EndPoint = @EndPoint", "PrintEndPoint = @EndPointImpresion", "[Key] = @ClienteId", "SecurityKey = @UrlToken", "MakeXmlEndpoint = @MakeXml", "SendXmlEndpoint = @SendXml", "GetDocumentEndpoint = @GetDocument", "GetDgtResponseEndpoint = @GetDgtResponse", "State = @Estado",
             };
             var parametros = new List<SqlParameter>
             {
@@ -273,6 +273,12 @@ namespace FELWPF.SERVICE
                 new SqlParameter("@Nit", e.NitCertificador ?? string.Empty),
                 new SqlParameter("@EndPoint", e.EndPoint ?? string.Empty),
                 new SqlParameter("@EndPointImpresion", e.EndPointImpresion ?? string.Empty),
+                new SqlParameter("@MakeXml", e.MakeXmlEndpoint ?? string.Empty),
+                new SqlParameter("@SendXml", e.SendXmlEndpoint ?? string.Empty),
+                new SqlParameter("@GetDocument", e.GetDocumentEndpoint ?? string.Empty),
+                new SqlParameter("@GetDgtResponse", e.GetDgtResponseEndpoint ?? string.Empty),
+                new SqlParameter("@ClienteId", e.ClienteId ?? string.Empty),
+                new SqlParameter("@UrlToken", e.UrlToken ?? string.Empty),
                 new SqlParameter("@Estado", e.Estado),
             };
             AgregarSecreto(sets, parametros, "UsuarioWS", e.UsuarioWs);
@@ -310,7 +316,7 @@ namespace FELWPF.SERVICE
         {
             // UsuarioWS y PasswordWS nunca se devuelven
             return _dao.GetMSSqlDataFromQueryParametrizada(
-                "SELECT Id, Name AS Nombre, CommercialName AS NombreComercial, Nit AS NitCertificador, EndPoint, PrintEndPoint AS EndPointImpresion, State AS Estado " +
+                "SELECT Id, Name AS Nombre, CommercialName AS NombreComercial, Nit AS NitCertificador, EndPoint, PrintEndPoint AS EndPointImpresion, [Key] AS ClienteId, SecurityKey AS UrlToken, MakeXmlEndpoint, SendXmlEndpoint, GetDocumentEndpoint, GetDgtResponseEndpoint, State AS Estado " +
                 "FROM [dbo].[Certificador] ORDER BY Name").Tables[0];
         }
 
