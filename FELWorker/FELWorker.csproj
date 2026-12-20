@@ -24,6 +24,7 @@
     <EmbeddedResource Include="..\database\Upgrade\US_129.sql" LogicalName="FELWorker.sql.US_129.sql" />
     <EmbeddedResource Include="..\database\Upgrade\US_130.sql" LogicalName="FELWorker.sql.US_130.sql" />
     <EmbeddedResource Include="..\database\Upgrade\US_131.sql" LogicalName="FELWorker.sql.US_131.sql" />
+    <EmbeddedResource Include="..\database\Upgrade\US_132.sql" LogicalName="FELWorker.sql.US_132.sql" />
   </ItemGroup>
 
   <ItemGroup>

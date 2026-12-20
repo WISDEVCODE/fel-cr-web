@@ -25,13 +25,11 @@ const BANDERAS: { campo: Bandera; texto: string }[] = [
   { campo: 'puedeConsultar', texto: 'Modulo Consulta Documentos' },
   { campo: 'puedeAnular', texto: 'Anular' },
   { campo: 'puedeDescartar', texto: 'Reintentar y descartar' },
-  { campo: 'puedeConsultarClientes', texto: 'Consultar clientes' },
-  { campo: 'puedeCrearClientes', texto: 'Crear clientes' },
 ]
 
 const SIN_PERMISOS: Record<Bandera, boolean> = {
   canAccessUsers: false, canAccessRoles: false, canAccessCompanies: false, canAccessCertifiers: false, canAccessLogs: false, canAccessConfigurations: false,
-  puedeConsultar: false, puedeAnular: false, puedeDescartar: false, puedeConsultarClientes: false, puedeCrearClientes: false,
+  puedeConsultar: false, puedeAnular: false, puedeDescartar: false, 
 }
 
 export function Roles() {
@@ -100,7 +98,7 @@ export function Roles() {
       banderas: {
         canAccessUsers: rol.canAccessUsers, canAccessRoles: rol.canAccessRoles, canAccessCompanies: rol.canAccessCompanies,
         canAccessCertifiers: rol.canAccessCertifiers, canAccessLogs: rol.canAccessLogs, canAccessConfigurations: rol.canAccessConfigurations, puedeConsultar: rol.puedeConsultar, puedeAnular: rol.puedeAnular,
-        puedeDescartar: rol.puedeDescartar, puedeConsultarClientes: rol.puedeConsultarClientes, puedeCrearClientes: rol.puedeCrearClientes,
+        puedeDescartar: rol.puedeDescartar,
       },
     })
     setEditando(rol)

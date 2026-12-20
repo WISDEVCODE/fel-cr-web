@@ -104,16 +104,6 @@ namespace FELWPF.SERVICE
             if (valor.Length > maximo) errores.Add($"{campo} puede tener hasta {maximo} caracteres.");
         }
 
-        // Mismas reglas que la consulta de clientes de la WPF: CF no se consulta
-        public static List<string> Nit(string nit)
-        {
-            var errores = new List<string>();
-            var limpio = (nit ?? string.Empty).Trim().Replace("-", string.Empty);
-            if (limpio.Length == 0 || string.Equals(limpio, "CF", StringComparison.OrdinalIgnoreCase))
-                errores.Add("Debe ingresar una identificacion valida (CF no se puede consultar).");
-            return errores;
-        }
-
         public static List<string> Rol(string nombre)
         {
             var errores = new List<string>();

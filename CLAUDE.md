@@ -49,10 +49,10 @@ La base de desarrollo es un SQL Server local (`127.0.0.1,1433`, usuario `aspel`)
 Mapeos que no son obvios:
 - `Certificador.Key` guarda el Client ID y `SecurityKey` la URL del token.
 - `Certificador.PrintEndPoint` es la URL de impresión (PDF).
-- `Role` no trae banderas de cliente: `CanQueryClients`, `CanCreateClients`, `CanDiscard` se agregaron en `US_130`.
+- `Role` tiene `CanDiscard` (agregada en `US_130`). Costa Rica no maneja consulta de clientes en SAE: las banderas de cliente se quitaron en `US_132`.
 - `User.FullName` reemplaza nombre y apellido.
 
-**Acceso a SAE.** La base SAE de cada empresa es `Company.DBSAE` y su sufijo `Company.SuffixTable`. Como no se pueden parametrizar nombres de base ni de tabla, `SaeClientes` los valida con regex antes de armar `[base].[dbo].[CLIE{sufijo}]`. Cualquier consulta nueva a SAE debe seguir ese patrón.
+**Acceso a SAE.** La base SAE de cada empresa es `Company.DBSAE` y su sufijo `Company.SuffixTable`. Como no se pueden parametrizar nombres de base ni de tabla, cualquier consulta a SAE debe validar ambos con regex y armar los nombres con `QUOTENAME`, como hace `cusp_WIS_FEL_FACT_Get`.
 
 **Flujo de emisión (pendiente de implementar).** `SignWorker` → `TransactionService.Certificacion()` (stub) → debería leer pendientes con `FEL_GetPendings`, leer el documento con `cusp_FEL_WIS`, generar con `IGeneradorHacienda`, certificar con un `Service` de `ServiceCore`, y registrar request/respuesta en `BITACORA_DOCUMENTO`. Hoy el ciclo no cambia ningún documento.
 

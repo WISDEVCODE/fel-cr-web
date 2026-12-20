@@ -159,8 +159,6 @@ namespace FELWorker.Api
             if (rol.CanAccessRoles) permisos.Add(Permisos.Roles);
             if (rol.CanAccessCompanies) permisos.Add(Permisos.Empresas);
             if (rol.CanAccessCertifiers) permisos.Add(Permisos.Certificadores);
-            if (rol.PuedeConsultarClientes) permisos.Add(Permisos.ConsultarClientes);
-            if (rol.PuedeCrearClientes) permisos.Add(Permisos.CrearClientes);
             // Logs y configuracion del sistema: solo el rol ADMIN, sin importar las banderas del rol
             if (string.Equals(rol.Nombre, SemillaInicial.NombreRolAdmin, StringComparison.OrdinalIgnoreCase))
             {

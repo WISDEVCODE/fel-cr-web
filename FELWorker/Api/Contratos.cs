@@ -30,8 +30,6 @@ namespace FELWorker.Api
         public const string Roles = "CanAccessRoles";
         public const string Empresas = "CanAccessCompanies";
         public const string Certificadores = "CanAccessCertifiers";
-        public const string ConsultarClientes = "CanConsultClientes";
-        public const string CrearClientes = "CanCreateClientes";
         public const string Logs = "CanAccessLogs";
         public const string Configuracion = "CanAccessConfigurations";
         public const string Claim = "perm";

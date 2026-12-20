@@ -24,8 +24,6 @@ namespace FELWPF.SERVICE
             public bool PuedeAnular { get; set; }
             public bool PuedeDescartar { get; set; }
             public bool PuedeConsultar { get; set; }
-            public bool PuedeConsultarClientes { get; set; }
-            public bool PuedeCrearClientes { get; set; }
             public bool CanAccessUsers { get; set; }
             public bool CanAccessRoles { get; set; }
             public bool CanAccessCompanies { get; set; }
@@ -54,7 +52,7 @@ namespace FELWPF.SERVICE
         // Alias de columnas legacy hacia los nombres de la API
         private const string ColumnasRol =
             "Id, Name AS Nombre, State AS Estado, CanCancel AS PuedeAnular, CanDiscard AS PuedeDescartar, CanAccessDocuments AS PuedeConsultar, " +
-            "CanQueryClients AS PuedeConsultarClientes, CanCreateClients AS PuedeCrearClientes, CanAccessUsers, CanAccessRoles, CanAccessCompanies, " +
+            "CanAccessUsers, CanAccessRoles, CanAccessCompanies, " +
             "CanAccessCertifiers, CanAccessLogs, CanAccessConfigurations";
 
         // ---- Roles ----
@@ -76,8 +74,8 @@ namespace FELWPF.SERVICE
         {
             if (NombreRolEnUso(rol.Nombre, null)) return Conflicto("Ya existe un rol con ese nombre.");
             var id = _dao.EscalarParametrizado(
-                "INSERT INTO [dbo].[Role] (Name, State, CanCancel, CanDiscard, CanAccessDocuments, CanQueryClients, CanCreateClients, CanAccessUsers, CanAccessRoles, CanAccessCompanies, CanAccessCertifiers, CanAccessLogs, CanAccessConfigurations, CanAccessMonitor, CanSign) " +
-                "VALUES (@Nombre, @Estado, @PuedeAnular, @PuedeDescartar, @PuedeConsultar, @PuedeConsultarClientes, @PuedeCrearClientes, @CanAccessUsers, @CanAccessRoles, @CanAccessCompanies, @CanAccessCertifiers, @CanAccessLogs, @CanAccessConfigurations, 1, 1); SELECT SCOPE_IDENTITY();",
+                "INSERT INTO [dbo].[Role] (Name, State, CanCancel, CanDiscard, CanAccessDocuments, CanAccessUsers, CanAccessRoles, CanAccessCompanies, CanAccessCertifiers, CanAccessLogs, CanAccessConfigurations, CanAccessMonitor, CanSign) " +
+                "VALUES (@Nombre, @Estado, @PuedeAnular, @PuedeDescartar, @PuedeConsultar, @CanAccessUsers, @CanAccessRoles, @CanAccessCompanies, @CanAccessCertifiers, @CanAccessLogs, @CanAccessConfigurations, 1, 1); SELECT SCOPE_IDENTITY();",
                 ParametrosRol(rol).ToArray());
             return new Resultado { Estado = ResultadoOk, Id = Convert.ToInt32(id) };
         }
@@ -98,7 +96,7 @@ namespace FELWPF.SERVICE
             parametros.Add(new SqlParameter("@IdActualizar", rol.Id));
             _dao.EscalarParametrizado(
                 "UPDATE [dbo].[Role] SET Name = @Nombre, State = @Estado, CanCancel = @PuedeAnular, CanDiscard = @PuedeDescartar, CanAccessDocuments = @PuedeConsultar, " +
-                "CanQueryClients = @PuedeConsultarClientes, CanCreateClients = @PuedeCrearClientes, CanAccessUsers = @CanAccessUsers, CanAccessRoles = @CanAccessRoles, " +
+                "CanAccessUsers = @CanAccessUsers, CanAccessRoles = @CanAccessRoles, " +
                 "CanAccessCompanies = @CanAccessCompanies, CanAccessCertifiers = @CanAccessCertifiers, CanAccessLogs = @CanAccessLogs, CanAccessConfigurations = @CanAccessConfigurations " +
                 "WHERE Id = @IdActualizar; SELECT 1;",
                 parametros.ToArray());
@@ -320,32 +318,6 @@ namespace FELWPF.SERVICE
                 "FROM [dbo].[Certificador] ORDER BY Name").Tables[0];
         }
 
-        // ---- Datos de la empresa para la consulta de clientes en SAE (la llave no sale de aqui) ----
-        public sealed class DatosClienteEmpresa
-        {
-            public string NombreEmpreSae { get; set; }
-            public string SufijoTabla { get; set; }
-            public string NombreCertificador { get; set; }
-            public bool Estado { get; set; }
-        }
-
-        public DatosClienteEmpresa ObtenerDatosClienteEmpresa(int idEmpresa)
-        {
-            var ds = _dao.GetMSSqlDataFromQueryParametrizada(
-                "SELECT e.DBSAE, e.SuffixTable, e.State, c.Name AS NombreCertificador " +
-                "FROM [dbo].[Company] e INNER JOIN [dbo].[Certificador] c ON e.IdCertificador = c.Id WHERE e.Id = @Id",
-                new SqlParameter("@Id", idEmpresa));
-            if (ds.Tables[0].Rows.Count == 0) return null;
-            var f = ds.Tables[0].Rows[0];
-            return new DatosClienteEmpresa
-            {
-                NombreEmpreSae = f["DBSAE"].ToString(),
-                SufijoTabla = f["SuffixTable"].ToString(),
-                NombreCertificador = f["NombreCertificador"].ToString(),
-                Estado = Convert.ToBoolean(f["State"]),
-            };
-        }
-
         // ---- Auxiliares ----
         public Usuario ObtenerUsuario(int id)
         {
@@ -440,8 +412,6 @@ namespace FELWPF.SERVICE
             new SqlParameter("@PuedeAnular", r.PuedeAnular),
             new SqlParameter("@PuedeDescartar", r.PuedeDescartar),
             new SqlParameter("@PuedeConsultar", r.PuedeConsultar),
-            new SqlParameter("@PuedeConsultarClientes", r.PuedeConsultarClientes),
-            new SqlParameter("@PuedeCrearClientes", r.PuedeCrearClientes),
             new SqlParameter("@CanAccessUsers", r.CanAccessUsers),
             new SqlParameter("@CanAccessRoles", r.CanAccessRoles),
             new SqlParameter("@CanAccessCompanies", r.CanAccessCompanies),
@@ -458,8 +428,6 @@ namespace FELWPF.SERVICE
             PuedeAnular = Convert.ToBoolean(f["PuedeAnular"]),
             PuedeDescartar = Convert.ToBoolean(f["PuedeDescartar"]),
             PuedeConsultar = Convert.ToBoolean(f["PuedeConsultar"]),
-            PuedeConsultarClientes = Convert.ToBoolean(f["PuedeConsultarClientes"]),
-            PuedeCrearClientes = Convert.ToBoolean(f["PuedeCrearClientes"]),
             CanAccessUsers = Convert.ToBoolean(f["CanAccessUsers"]),
             CanAccessRoles = Convert.ToBoolean(f["CanAccessRoles"]),
             CanAccessCompanies = Convert.ToBoolean(f["CanAccessCompanies"]),

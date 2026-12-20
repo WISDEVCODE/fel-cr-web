@@ -11,7 +11,6 @@ import { Roles } from './paginas/Roles'
 import { Empresas } from './paginas/Empresas'
 import { Sucursales } from './paginas/Sucursales'
 import { Certificadores } from './paginas/Certificadores'
-import { Clientes } from './paginas/Clientes'
 import { Configuracion } from './paginas/Configuracion'
 import { Logs } from './paginas/Logs'
 import { SesionContexto, type SesionActual } from './sesion'
@@ -52,7 +51,6 @@ export function App() {
             <Route path="/empresas" element={<Empresas />} />
             <Route path="/sucursales" element={<Sucursales />} />
             <Route path="/certificadores" element={<Certificadores />} />
-            <Route path="/clientes" element={<Clientes />} />
             <Route path="/configuracion" element={<Configuracion />} />
             <Route path="/logs" element={<Logs />} />
           </Route>

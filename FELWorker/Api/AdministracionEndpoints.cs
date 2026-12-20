@@ -24,7 +24,7 @@ namespace FELWorker.Api
         bool Estado, string UsuarioWs, string PasswordWs);
     public sealed record RolSolicitud(
         string Nombre, bool Estado,
-        bool PuedeAnular, bool PuedeDescartar, bool PuedeConsultar, bool PuedeConsultarClientes, bool PuedeCrearClientes,
+        bool PuedeAnular, bool PuedeDescartar, bool PuedeConsultar,
         bool CanAccessUsers, bool CanAccessRoles, bool CanAccessCompanies, bool CanAccessCertifiers, bool CanAccessLogs, bool CanAccessConfigurations);
 
     public static class AdministracionEndpoints
@@ -140,7 +140,6 @@ namespace FELWorker.Api
         {
             Id = id, Nombre = s.Nombre, Estado = s.Estado,
             PuedeAnular = s.PuedeAnular, PuedeDescartar = s.PuedeDescartar, PuedeConsultar = s.PuedeConsultar,
-            PuedeConsultarClientes = s.PuedeConsultarClientes, PuedeCrearClientes = s.PuedeCrearClientes,
             CanAccessUsers = s.CanAccessUsers, CanAccessRoles = s.CanAccessRoles,
             CanAccessCompanies = s.CanAccessCompanies, CanAccessCertifiers = s.CanAccessCertifiers,
             CanAccessLogs = s.CanAccessLogs, CanAccessConfigurations = s.CanAccessConfigurations,

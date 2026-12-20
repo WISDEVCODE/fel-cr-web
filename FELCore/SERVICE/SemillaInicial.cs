@@ -57,15 +57,15 @@ namespace FELWPF.SERVICE
             if (idRol == null || idRol == DBNull.Value)
             {
                 idRol = dao.EscalarParametrizado(
-                    "INSERT INTO [dbo].[Role] (Name, State, CanCancel, CanDiscard, CanAccessDocuments, CanQueryClients, CanCreateClients, CanAccessUsers, CanAccessRoles, CanAccessCompanies, CanAccessCertifiers, CanAccessLogs, CanAccessConfigurations, CanAccessMonitor, CanSign) " +
-                    "VALUES (@Nombre, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); SELECT SCOPE_IDENTITY();",
+                    "INSERT INTO [dbo].[Role] (Name, State, CanCancel, CanDiscard, CanAccessDocuments, CanAccessUsers, CanAccessRoles, CanAccessCompanies, CanAccessCertifiers, CanAccessLogs, CanAccessConfigurations, CanAccessMonitor, CanSign) " +
+                    "VALUES (@Nombre, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); SELECT SCOPE_IDENTITY();",
                     new SqlParameter("@Nombre", NombreRolAdmin));
                 acciones.Add("Rol ADMIN creado con todos los permisos");
             }
             else
             {
                 dao.EscalarParametrizado(
-                    "UPDATE [dbo].[Role] SET State = 1, CanCancel = 1, CanDiscard = 1, CanAccessDocuments = 1, CanQueryClients = 1, CanCreateClients = 1, " +
+                    "UPDATE [dbo].[Role] SET State = 1, CanCancel = 1, CanDiscard = 1, CanAccessDocuments = 1, " +
                     "CanAccessUsers = 1, CanAccessRoles = 1, CanAccessCompanies = 1, CanAccessCertifiers = 1, CanAccessLogs = 1, CanAccessConfigurations = 1, " +
                     "CanAccessMonitor = 1, CanSign = 1 WHERE Id = @Id; SELECT 1;", new SqlParameter("@Id", Convert.ToInt32(idRol)));
                 acciones.Add("Rol ADMIN verificado");

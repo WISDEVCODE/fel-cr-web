@@ -83,7 +83,7 @@ builder.Services
 builder.Services.AddAuthorization(opciones =>
 {
     // Cada permiso es un claim "perm" con el mismo nombre del permiso (ver AuthEndpoints.PermisosDelRol)
-    foreach (var permiso in new[] { Permisos.Monitor, Permisos.Anular, Permisos.Reprocesar, Permisos.Usuarios, Permisos.Roles, Permisos.Empresas, Permisos.Certificadores, Permisos.ConsultarClientes, Permisos.CrearClientes, Permisos.Logs, Permisos.Configuracion })
+    foreach (var permiso in new[] { Permisos.Monitor, Permisos.Anular, Permisos.Reprocesar, Permisos.Usuarios, Permisos.Roles, Permisos.Empresas, Permisos.Certificadores, Permisos.Logs, Permisos.Configuracion })
     {
         opciones.AddPolicy(permiso, politica => politica.RequireClaim(Permisos.Claim, permiso));
     }
@@ -98,7 +98,6 @@ app.MapGet("/health", () => Results.Ok(new { estado = "ok", version = typeof(Pro
 AuthEndpoints.Mapear(app, clave);
 TransaccionesEndpoints.Mapear(app);
 AdministracionEndpoints.Mapear(app);
-ClientesEndpoints.Mapear(app);
 ConfiguracionEndpoints.Mapear(app);
 
 // Semilla de permisos y usuarios. Si la base no responde, se registra y la API sigue

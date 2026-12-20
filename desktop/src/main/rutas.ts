@@ -32,8 +32,6 @@ export const RUTAS: readonly Ruta[] = Object.freeze([
   { metodo: 'PUT', patron: new RegExp(`^/certifiers/${ID}$`), permiso: 'CanAccessCertifiers' },
   { metodo: 'GET', patron: /^\/branches$/, permiso: 'CanAccessCompanies' },
   { metodo: 'GET', patron: /^\/certifiers\/?$/, permiso: 'CanAccessCertifiers' },
-  { metodo: 'POST', patron: /^\/clients\/lookup$/, permiso: 'CanConsultClientes' },
-  { metodo: 'POST', patron: /^\/clients$/, permiso: 'CanCreateClientes' },
   { metodo: 'GET', patron: /^\/logs$/, permiso: 'CanAccessLogs' },
   { metodo: 'GET', patron: /^\/config\/?$/, permiso: 'CanAccessConfigurations' },
   { metodo: 'POST', patron: /^\/config\/prueba$/, permiso: 'CanAccessConfigurations' },

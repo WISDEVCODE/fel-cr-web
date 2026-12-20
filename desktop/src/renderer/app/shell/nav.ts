@@ -1,4 +1,4 @@
-import { Building2, FileText, Landmark, ScrollText, Settings, Shield, ShieldCheck, UserSearch, Users, type LucideIcon } from 'lucide-react'
+import { Building2, FileText, Landmark, ScrollText, Settings, Shield, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
 import { PERMISOS } from '@shared/contrato'
 
 // La matriz de navegacion de FELCR: la unica fuente de que ve cada rol. El servidor vuelve a comprobar cada ruta;
@@ -29,7 +29,6 @@ export const NAV: readonly GrupoNav[] = [
       { etiqueta: 'Empresa', to: '/empresas', icono: Building2, requiere: [PERMISOS.empresas] },
       { etiqueta: 'Sucursal', to: '/sucursales', icono: Landmark, requiere: [PERMISOS.empresas] },
       { etiqueta: 'Certificadores', to: '/certificadores', icono: ShieldCheck, requiere: [PERMISOS.certificadores] },
-      { etiqueta: 'Consulta de Clientes', to: '/clientes', icono: UserSearch, requiere: [PERMISOS.consultarClientes] },
     ],
   },
   {

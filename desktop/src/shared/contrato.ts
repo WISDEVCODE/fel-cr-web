@@ -46,8 +46,6 @@ export interface Rol {
   puedeAnular: boolean
   puedeDescartar: boolean
   puedeConsultar: boolean
-  puedeConsultarClientes: boolean
-  puedeCrearClientes: boolean
   canAccessUsers: boolean
   canAccessRoles: boolean
   canAccessCompanies: boolean
@@ -65,8 +63,6 @@ export const PERMISOS = {
   roles: 'CanAccessRoles',
   empresas: 'CanAccessCompanies',
   certificadores: 'CanAccessCertifiers',
-  consultarClientes: 'CanConsultClientes',
-  crearClientes: 'CanCreateClientes',
   logs: 'CanAccessLogs',
   configuracion: 'CanAccessConfigurations',
 } as const
