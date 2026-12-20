@@ -1,0 +1,175 @@
+/* ============================================================
+   Apple HIG Desktop Tokens — macOS look para sistemas web
+   Incluye overrides de variables shadcn/ui. Importar DESPUÉS
+   del CSS base de shadcn. Tematiza cambiando --tint.
+   ============================================================ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Acento (cámbialo por tu marca; respeta par dark abajo) ---- */
+  --tint: #007AFF;
+
+  /* ---- Paleta del sistema ---- */
+  --blue:#007AFF; --green:#34C759; --red:#FF3B30; --orange:#FF9500;
+  --yellow:#FFCC00; --pink:#FF2D55; --purple:#AF52DE; --teal:#30B0C7;
+  --indigo:#5856D6; --mint:#00C7BE; --cyan:#32ADE6; --brown:#A2845E;
+  --gray:#8E8E93; --gray2:#AEAEB2; --gray3:#C7C7CC; --gray4:#D1D1D6; --gray5:#E5E5EA; --gray6:#F2F2F7;
+
+  /* ---- Labels ---- */
+  --label:#000000;
+  --label-secondary:rgba(60,60,67,.60);
+  --label-tertiary:rgba(60,60,67,.30);
+  --placeholder:rgba(60,60,67,.30);
+
+  /* ---- Superficies desktop ---- */
+  --window-bg:#ECECEC;            /* chrome: barras, zona de sidebar */
+  --content-bg:#FFFFFF;           /* áreas de contenido: tablas, documentos */
+  --content-alt:#F4F5F5;          /* filas alternadas */
+  --elevated-bg:#FFFFFF;          /* menús, diálogos, popovers */
+  --grid:#E6E6E6;                 /* líneas de tabla */
+  --separator:rgba(60,60,67,.29);
+  --fill:rgba(120,120,128,.20);
+  --fill-secondary:rgba(120,120,128,.16);
+  --fill-tertiary:rgba(118,118,128,.12);
+  --fill-quaternary:rgba(116,116,128,.08);
+  --selected-unemphasized:#DCDCDC; /* selección en panel inactivo */
+  --glass-bg:rgba(236,236,236,.65);
+  --scrim:rgba(0,0,0,.35);
+
+  /* ---- Tipografía desktop (base 13) ---- */
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --lg-title:26px/32px; --title1:22px/26px; --title2:17px/22px; --title3:15px/20px;
+  --headline:13px/16px; --body:13px/16px; --callout:12px/15px; --subhead:11px/14px; --footnote:10px/13px;
+
+  /* ---- Métricas ---- */
+  --appbar-h:48px; --toolbar-h:44px; --statusbar-h:26px;
+  --sidebar-w:250px; --sidebar-row-h:30px; --inspector-w:300px;
+  --row-dense:28px; --row-normal:36px; --row-comfy:44px;
+  --control-h:28px; --btn-h:28px; --input-h:32px;
+  --radius-control:6px; --radius-panel:10px; --radius-dialog:12px;
+  --shadow-float:0 10px 40px rgba(0,0,0,.18), 0 0 0 0.5px rgba(0,0,0,.06);
+  --dur:150ms; --ease:cubic-bezier(.25,.1,.25,1);
+
+  /* ============ Overrides shadcn/ui (HSL-free, usa color directo) ============ */
+  --background:#FFFFFF;
+  --foreground:#000000;
+  --card:#FFFFFF;
+  --card-foreground:#000000;
+  --popover:#FFFFFF;
+  --popover-foreground:#000000;
+  --primary:var(--tint);
+  --primary-foreground:#FFFFFF;
+  --secondary:rgba(120,120,128,.12);
+  --secondary-foreground:#000000;
+  --muted:rgba(120,120,128,.08);
+  --muted-foreground:rgba(60,60,67,.60);
+  --accent:rgba(120,120,128,.12);
+  --accent-foreground:#000000;
+  --destructive:#FF3B30;
+  --destructive-foreground:#FFFFFF;
+  --border:rgba(60,60,67,.20);
+  --input:rgba(60,60,67,.24);
+  --ring:var(--tint);
+  --radius:6px;
+  /* shadcn sidebar block */
+  --sidebar:var(--window-bg);
+  --sidebar-foreground:#000000;
+  --sidebar-primary:var(--tint);
+  --sidebar-primary-foreground:#FFFFFF;
+  --sidebar-accent:rgba(0,0,0,.06);
+  --sidebar-accent-foreground:#000000;
+  --sidebar-border:rgba(60,60,67,.16);
+  --sidebar-ring:var(--tint);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tint:#0A84FF;
+    --blue:#0A84FF; --green:#30D158; --red:#FF453A; --orange:#FF9F0A;
+    --yellow:#FFD60A; --pink:#FF375F; --purple:#BF5AF2; --teal:#40CBE0;
+    --indigo:#5E5CE6; --mint:#63E6E2; --cyan:#64D2FF; --brown:#AC8E68;
+    --gray2:#636366; --gray3:#48484A; --gray4:#3A3A3C; --gray5:#2C2C2E; --gray6:#1C1C1E;
+
+    --label:#FFFFFF;
+    --label-secondary:rgba(235,235,245,.60);
+    --label-tertiary:rgba(235,235,245,.30);
+    --placeholder:rgba(235,235,245,.30);
+
+    --window-bg:#282828;
+    --content-bg:#1E1E1E;
+    --content-alt:#262626;
+    --elevated-bg:#2C2C2E;
+    --grid:#3A3A3C;
+    --separator:rgba(84,84,88,.60);
+    --fill:rgba(120,120,128,.36);
+    --fill-secondary:rgba(120,120,128,.32);
+    --fill-tertiary:rgba(118,118,128,.24);
+    --fill-quaternary:rgba(118,118,128,.18);
+    --selected-unemphasized:#464646;
+    --glass-bg:rgba(40,40,40,.65);
+    --shadow-float:0 10px 40px rgba(0,0,0,.5), 0 0 0 0.5px rgba(255,255,255,.08);
+
+    --background:#1E1E1E;
+    --foreground:#FFFFFF;
+    --card:#242426;
+    --card-foreground:#FFFFFF;
+    --popover:#2C2C2E;
+    --popover-foreground:#FFFFFF;
+    --primary:var(--tint);
+    --primary-foreground:#FFFFFF;
+    --secondary:rgba(120,120,128,.24);
+    --secondary-foreground:#FFFFFF;
+    --muted:rgba(120,120,128,.16);
+    --muted-foreground:rgba(235,235,245,.60);
+    --accent:rgba(120,120,128,.24);
+    --accent-foreground:#FFFFFF;
+    --destructive:#FF453A;
+    --border:rgba(255,255,255,.14);
+    --input:rgba(255,255,255,.16);
+    --sidebar:#252527;
+    --sidebar-foreground:#FFFFFF;
+    --sidebar-accent:rgba(255,255,255,.07);
+    --sidebar-accent-foreground:#FFFFFF;
+    --sidebar-border:rgba(255,255,255,.10);
+  }
+}
+
+/* ---- Base desktop ---- */
+html { font-family:var(--font); font-size:13px; }
+body { background:var(--background); color:var(--foreground);
+  -webkit-font-smoothing:antialiased; line-height:16px; letter-spacing:-0.08px; }
+table, .tabular { font-variant-numeric: tabular-nums; }
+:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+kbd { font-family:var(--font); font-size:11px; color:var(--muted-foreground);
+  background:var(--fill-quaternary); border:0.5px solid var(--border);
+  border-radius:4px; padding:1px 4px; }
+
+/* ---- Utilidades tipográficas ---- */
+.t-lg-title{font:400 var(--lg-title) var(--font)} .t-title1{font:400 var(--title1) var(--font)}
+.t-title2{font:400 var(--title2) var(--font)} .t-title3{font:400 var(--title3) var(--font)}
+.t-headline{font:700 var(--headline) var(--font)} .t-body{font:400 var(--body) var(--font)}
+.t-callout{font:400 var(--callout) var(--font)} .t-subhead{font:400 var(--subhead) var(--font)}
+.t-footnote{font:400 var(--footnote) var(--font)}
+.t-secondary{color:var(--label-secondary)} .t-tertiary{color:var(--label-tertiary)}
+
+/* ---- Chrome ---- */
+.appbar { height:var(--appbar-h); background:var(--window-bg);
+  border-bottom:0.5px solid var(--separator); display:flex; align-items:center; gap:8px; padding:0 12px; }
+.statusbar { height:var(--statusbar-h); font-size:11px; color:var(--label-secondary);
+  display:flex; align-items:center; justify-content:center; border-top:0.5px solid var(--separator); }
+.glass { background:var(--glass-bg); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); }
+@supports not (backdrop-filter: blur(1px)) { .glass{ background:var(--window-bg); } }
+@media (prefers-reduced-transparency: reduce) { .glass{ background:var(--window-bg); backdrop-filter:none; -webkit-backdrop-filter:none; } }
+
+/* ---- Tabla estilo macOS ---- */
+.mac-table tr { height:var(--row-normal); }
+.mac-table.dense tr { height:var(--row-dense); }
+.mac-table tbody tr:nth-child(even) { background:var(--content-alt); }
+.mac-table tbody tr:hover { background:var(--fill-quaternary); }
+.mac-table tbody tr[data-selected="true"] { background:color-mix(in srgb, var(--primary) 18%, transparent); }
+.mac-table:not(:focus-within) tbody tr[data-selected="true"] { background:var(--selected-unemphasized); }
+.mac-table th { font-size:12px; font-weight:500; color:var(--muted-foreground);
+  text-align:left; border-bottom:1px solid var(--grid); }
+.mac-table td { border-bottom:1px solid var(--grid); font-size:13px; }

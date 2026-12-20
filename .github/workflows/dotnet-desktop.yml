@@ -1,125 +1,80 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
-
-# This workflow will build, test, sign and package a WPF or Windows Forms desktop application
-# built on .NET Core.
-# To learn how to migrate your existing application to .NET Core,
-# refer to https://docs.microsoft.com/en-us/dotnet/desktop-wpf/migration/convert-project-from-net-framework
-#
-# To configure this workflow:
-#
-# 1. Configure environment variables
-# GitHub sets default environment variables for every workflow run.
-# Replace the variables relative to your project in the "env" section below.
-#
-# 2. Signing
-# Generate a signing certificate in the Windows Application
-# Packaging Project or add an existing signing certificate to the project.
-# Next, use PowerShell to encode the .pfx file using Base64 encoding
-# by running the following Powershell script to generate the output string:
-#
-# $pfx_cert = Get-Content '.\SigningCertificate.pfx' -Encoding Byte
-# [System.Convert]::ToBase64String($pfx_cert) | Out-File 'SigningCertificate_Encoded.txt'
-#
-# Open the output file, SigningCertificate_Encoded.txt, and copy the
-# string inside. Then, add the string to the repo as a GitHub secret
-# and name it "Base64_Encoded_Pfx."
-# For more information on how to configure your signing certificate for
-# this workflow, refer to https://github.com/microsoft/github-actions-for-desktop-apps#signing
-#
-# Finally, add the signing certificate password to the repo as a secret and name it "Pfx_Key".
-# See "Build the Windows Application Packaging project" below to see how the secret is used.
-#
-# For more information on GitHub Actions, refer to https://github.com/features/actions
-# For a complete CI/CD sample to get started with GitHub Action workflows for Desktop Applications,
-# refer to https://github.com/microsoft/github-actions-for-desktop-apps
-
-name: .NET Core Desktop
+name: Build (.NET libraries and desktop client)
 
 on:
-  push:
-    branches: [ "master" ]  
-    
+  pull_request:
+    types: [closed]
+    branches:
+      - master
+  # Ejecucion manual (Actions > Run workflow, o gh workflow run) para validar una rama
+  workflow_dispatch:
+
 jobs:
-
   build:
-    
-    strategy:
-      matrix:
-        configuration: [Release]
+    # Solo corre cuando el PR se mergea (no cuando se cierra sin merge) o a mano
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    # Las librerias son netstandard2.0 y el worker es .NET 10: no se compila nada en .NET Framework
+    runs-on: ubuntu-latest
 
-    runs-on: windows-latest      
-    
-    env:
-      Solution_Name: FELRD.sln                                   #Replace with your solution name, i.e. MyWpfApp.sln.
-      #Test_Project_Path: your-test-project-path                 # Replace with the path to your test project, i.e. MyWpfApp.Tests\MyWpfApp.Tests.csproj.
-      #Wap_Project_Directory: your-wap-project-directory-name    # Replace with the Wap project directory relative to the solution, i.e. MyWpfApp.Package.
-      #Wap_Project_Path: your-wap-project-path                   # Replace with the path to your Wap project, i.e. MyWpf.App.Package\MyWpfApp.Package.wapproj.
-      CONFIGURATION: Release
-      PLATFORM: "Any CPU"
-
-    steps:        
+    steps:
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
+
+    - name: Setup .NET 10
+      uses: actions/setup-dotnet@v4
       with:
-        fetch-depth: 0    
+        dotnet-version: '10.0.x'
 
-    - name: Check if last commit is a merge
-      id: check_merge
-      run:  |
-        $commitMsg = git log -1 --pretty=%B
-        if ($commitMsg -match "Merge pull request") {
-          echo "is_merge=true" >> $env:GITHUB_ENV
-        } else {
-          echo "is_merge=false" >> $env:GITHUB_ENV
-        }
-    - name: Stop if not a merge
-      if: env.is_merge != 'true'
-      run: echo "Not a merge commit. Skipping release."
-
-    # Install dotnet framework 4.6.1
-    - name: Install .NET Framework 4.6.1 Developer Pack
+    - name: Restore
       run: |
-        choco install netfx-4.6.1-devpack -y
-      shell: powershell
-    
-    # Add  MSBuild to the PATH: https://github.com/microsoft/setup-msbuild
-    - name: Setup MSBuild.exe
-      uses: microsoft/setup-msbuild@v1
+        dotnet restore FELCoreTests/FELCoreTests.csproj
+        dotnet restore FELWorker/FELWorker.csproj
 
-    # Add Solution name to restore the NuGet packages
-    - name: Restore NuGet packages
-      run: nuget restore FELRD.sln
-
-    # Build
-    - name: Build solution
-      run: msbuild FELRD.sln /p:Configuration=Release /p:Platform="Any CPU"
-
-    - name: Extract version from AssemblyInfo.cs
-      id: get_version
+    - name: Build libraries (DTECore, ServiceCore, FELCore), tests and worker
       run: |
-        $content = Get-Content "Properties\AssemblyInfo.cs"
-        $versionLine = $content | Where-Object { $_ -match 'AssemblyVersion' }
-        $version = ($versionLine -split '"')[1]
-        echo "VERSION=$version" >> $env:GITHUB_ENV
-    
-    # Package the Release
-    - name: Package executable
-      run: |        
-        mkdir output
-        xcopy bin\Release output /E /Y
-        # Filtrar archivos sin extensión .pdb
-        $files = Get-ChildItem -Path output -Recurse | Where-Object { $_.Extension -ne ".pdb" }
-        Compress-Archive -Path $files.FullName -DestinationPath FELRD-${{ env.VERSION }}.zip
-        
-    # Create GitHub Release 
-    - name: Create GitHub Release
-      uses: softprops/action-gh-release@v1
+        dotnet build FELCoreTests/FELCoreTests.csproj --configuration Release --no-restore
+        dotnet build FELWorker/FELWorker.csproj --configuration Release --no-restore
+
+    - name: Test (FELCoreTests)
+      run: dotnet test FELCoreTests/FELCoreTests.csproj --configuration Release --no-restore --no-build
+
+    - name: Upload library binaries
+      uses: actions/upload-artifact@v4
       with:
-        tag_name: v${{ env.VERSION }}
-        name: Release v${{ env.VERSION }}
-        files: FELRD-${{ env.VERSION }}.zip
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        name: FELCore-libs-${{ github.sha }}
+        path: |
+          DTECore/bin/Release/netstandard2.0/*.dll
+          ServiceCore/bin/Release/netstandard2.0/*.dll
+          FELCore/bin/Release/netstandard2.0/*.dll
+          FELWorker/bin/Release/net10.0/*
+        if-no-files-found: error
+
+  desktop:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup Node 24
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: desktop/package-lock.json
+
+    - name: Install
+      run: npm ci
+
+    - name: Typecheck, lint and tests
+      run: |
+        npm run typecheck
+        npm run lint
+        npm test
+
+    - name: Build
+      run: npm run build
+

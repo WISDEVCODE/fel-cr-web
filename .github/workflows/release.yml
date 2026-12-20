@@ -1,0 +1,170 @@
+name: Release (instaladores y paquete del servicio)
+
+# Se dispara al subir una etiqueta vX.Y.Z (por ejemplo: git tag v3.0.0 && git push origin v3.0.0).
+# Produce en la release de GitHub:
+#   - FEL.Guatemala-Setup-<version>-x64.exe         (instalador de Windows, cliente)
+#   - FEL.Guatemala-<version>.AppImage              (cliente de Linux)
+#   - FELWorker-<version>-win-x64.zip               (servidor en Windows)
+#   - FELWorker-<version>-linux-x64.zip             (servidor en Linux)
+# Los instaladores no van firmados: Windows mostrará el aviso de SmartScreen (ver docs/INSTALACION.md).
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión a empaquetar (X.Y.Z). Solo genera los archivos como artefactos; no crea release.'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  preparar:
+    name: Verificar versión
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer versión y comprobar que coincide en todo el repo
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ inputs.version }}"
+          fi
+          DESKTOP=$(node -p "require('./desktop/package.json').version")
+          WORKER=$(grep -oP '<Version>\K[^<]+' FELWorker/FELWorker.csproj)
+          echo "etiqueta/entrada: $VERSION | desktop: $DESKTOP | worker: $WORKER"
+          if [ "$VERSION" != "$DESKTOP" ] || [ "$VERSION" != "$WORKER" ]; then
+            echo "::error::La versión no coincide. Actualice desktop/package.json y FELWorker/FELWorker.csproj antes de etiquetar."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  worker-win:
+    name: Paquete del servicio (Windows)
+    needs: preparar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publicar FELWorker win-x64 (autocontenido)
+        run: dotnet publish FELWorker/FELWorker.csproj -c Release -r win-x64 --self-contained true -o publicacion/worker-win
+      - name: Comprimir
+        shell: pwsh
+        run: Compress-Archive -Path publicacion/worker-win/* -DestinationPath "FELWorker-${{ needs.preparar.outputs.version }}-win-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-win
+          path: FELWorker-*-win-x64.zip
+          if-no-files-found: error
+
+  worker-linux:
+    name: Paquete del servicio (Linux)
+    needs: preparar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publicar FELWorker linux-x64 (autocontenido)
+        run: dotnet publish FELWorker/FELWorker.csproj -c Release -r linux-x64 --self-contained true -o publicacion/worker-linux
+      - name: Comprimir
+        run: |
+          cd publicacion/worker-linux
+          zip -r "$GITHUB_WORKSPACE/FELWorker-${{ needs.preparar.outputs.version }}-linux-x64.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-linux
+          path: FELWorker-*-linux-x64.zip
+          if-no-files-found: error
+
+  cliente-win:
+    name: Instalador del cliente (Windows)
+    needs: preparar
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      # Sin firma de código por ahora: evita que electron-builder busque un certificado
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - name: Typecheck, lint y pruebas
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+      - name: Generar instalador NSIS
+        run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cliente-win
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+
+  cliente-linux:
+    name: Cliente AppImage (Linux)
+    needs: preparar
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run dist:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cliente-linux
+          path: desktop/dist/*.AppImage
+          if-no-files-found: error
+
+  publicar:
+    name: Crear release en GitHub
+    # Solo al subir una etiqueta; con workflow_dispatch quedan los artefactos para revisar
+    if: github.event_name == 'push'
+    needs: [preparar, worker-win, worker-linux, cliente-win, cliente-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: archivos
+          merge-multiple: true
+      - name: Notas de la versión (sección correspondiente de RELEASE_NOTES.md)
+        run: |
+          VERSION="${{ needs.preparar.outputs.version }}"
+          awk -v v="$VERSION" '
+            /^## /{ if (dentro) exit; if (index($0, v) > 0) dentro=1; next }
+            dentro { print }' RELEASE_NOTES.md > notas.md
+          if [ ! -s notas.md ]; then echo "Versión $VERSION" > notas.md; fi
+      - name: Crear la release con los archivos
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" archivos/* \
+            --title "FEL Guatemala ${{ needs.preparar.outputs.version }}" \
+            --notes-file notas.md \
+            --verify-tag

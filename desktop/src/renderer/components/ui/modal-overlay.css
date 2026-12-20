@@ -1,0 +1,19 @@
+/* Tratamiento del velo compartido de diálogos y paneles. */
+.modal-overlay {
+  background-color: rgb(0 0 0 / 15%);
+  backdrop-filter: none;
+}
+
+.dark .modal-overlay {
+  background-color: rgb(0 0 0 / 45%);
+  backdrop-filter: blur(8px);
+}
+
+/* Base UI ya omite el velo de un diálogo anidado. Si los portales son
+   hermanos (detalle + reenvío, notificaciones + novedades), solo el último
+   abierto pinta su velo; ese mismo velo atenúa también el panel anterior.
+   Se usan nuestros data-slot, sin depender del DOM interno de la librería. */
+:is([data-slot="dialog-portal"], [data-slot="sheet-portal"]):has(~ :is([data-slot="dialog-portal"], [data-slot="sheet-portal"]) > .modal-overlay[data-open]) > .modal-overlay {
+  background-color: transparent;
+  backdrop-filter: none;
+}

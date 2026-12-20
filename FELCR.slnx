@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="DTECore/DTECore.csproj" />
+  <Project Path="FELCore/FELCore.csproj" />
+  <Project Path="FELCoreTests/FELCoreTests.csproj" />
+  <Project Path="FELWorker/FELWorker.csproj" />
+  <Project Path="ServiceCore/ServiceCore.csproj" />
+</Solution>

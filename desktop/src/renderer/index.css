@@ -1,0 +1,487 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./components/ui/modal-overlay.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Sistema de diseño de Signa (copiado de fel-wdc-v3).
+ *
+ * Toma de sfh-testman el sistema (tokens, semántica de botones, shell y login)
+ * y cambia la identidad: tema corporativo, dark por defecto, azul marino casi
+ * negro. Reglas y razones en docs/design/referencia-visual.md, que manda sobre
+ * las guías generales. Las cifras de contraste de cada token están medidas
+ * con WCAG 2.x sobre las superficies donde ese token aparece de verdad.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* Tres papeles tipográficos: UI, encabezados y técnico. Signa no tiene
+     fuente de display; el login usa Space Grotesk con tracking amplio. */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Space Grotesk Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-chart-pass: var(--chart-pass);
+  --color-chart-fail: var(--chart-fail);
+  --color-chart-blocked: var(--chart-blocked);
+  --color-chart-pending: var(--chart-pending);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-create: var(--create);
+  --color-edit: var(--edit);
+  --color-view: var(--view);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-brand: var(--brand);
+  /* Los azules fijos de la marca, solo para el logo y el login. Los
+     componentes usan --color-brand, que está medido contra cada cama. */
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-steel: var(--brand-steel);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* --- Marca FELCR: fijos, nunca cambian con el tema ------------------------ */
+:root {
+  --brand-navy: #05070d;
+  --brand-blue: #3b82f6;
+  --brand-steel: #1e3a8a;
+  /* Solo en el login y en el logo. Nunca en tarjetas ni botones. */
+  --brand-gradient: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+  /* Alto de la cabecera del shell, declarado una vez porque la cabecera y
+     cualquier vista que llene el espacio restante tienen que coincidir. */
+  --shell-header-height: 3rem;
+  /* Alto de la barra inferior de estado (2B.5): la barra lateral y el contenido la descuentan. */
+  --shell-statusbar-height: 2rem;
+}
+
+/* --- Tema claro (secundario) ---------------------------------------------
+ * El bloque claro de sfh-testman tal cual: ya está medido. Lo único propio es
+ * --chart-pass, que aquí es el verde de "certificado" y no el teal de TestMan.
+ */
+:root {
+  --background: oklch(0.984 0.005 265);
+  --foreground: oklch(0.155 0.022 267);
+  --card: oklch(0.998 0.002 265);
+  --card-foreground: oklch(0.155 0.022 267);
+  --popover: oklch(0.998 0.002 265);
+  --popover-foreground: oklch(0.155 0.022 267);
+  --primary: oklch(0.22 0.045 267);
+  --primary-foreground: oklch(0.985 0.004 265);
+  --secondary: oklch(0.966 0.01 265);
+  --secondary-foreground: oklch(0.22 0.045 267);
+  --muted: oklch(0.966 0.01 265);
+  --muted-foreground: oklch(0.53 0.03 262);
+  --accent: oklch(0.955 0.018 265);
+  --accent-foreground: oklch(0.22 0.045 267);
+  --create: oklch(0.52 0.11 159);
+  --edit: oklch(0.53 0.16 252);
+  --view: oklch(0.57 0.22 295);
+  --brand: oklch(0.52 0.19 259.5);
+  --destructive: oklch(0.557 0.197 25);
+  --border: oklch(0.907 0.012 265);
+  --input: oklch(0.907 0.012 265);
+  --ring: oklch(0.58 0.16 259.5);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --chart-pass: oklch(0.6 0.13 155);
+  --chart-fail: oklch(0.557 0.197 25);
+  --chart-blocked: oklch(0.65 0.14 75);
+  --chart-pending: oklch(0.66 0 0);
+  /* Descartados y anulados en el gráfico de Inicio (B3): violeta apagado, otro matiz que el gris de pendientes. Medido
+     sobre --card: 4.01:1 (≥ 3:1 de un objeto gráfico); el primer valor, oklch(0.82 0.03 265), daba 1.7:1. */
+  --chart-other: oklch(0.6 0.09 285);
+  /* Signa F3 (T3.11): enviados (recibidos por el certificador, respuesta pendiente): azul, otro matiz que los demás. */
+  --chart-sent: oklch(0.58 0.12 245);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.972 0.008 265);
+  --sidebar-foreground: oklch(0.155 0.022 267);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: oklch(0.985 0.004 265);
+  --sidebar-accent: oklch(0.955 0.018 265);
+  --sidebar-accent-foreground: oklch(0.22 0.045 267);
+  --sidebar-border: oklch(0.907 0.012 265);
+  --sidebar-ring: oklch(0.58 0.16 259.5);
+  /* Sombra de superficies flotantes (menú lateral, como en Numia). */
+  --sombra-flotante: 0 1px 2px oklch(0.2 0.03 266 / 4%), 0 24px 60px -28px oklch(0.2 0.03 266 / 35%);
+}
+
+/* --- Tema dark (por defecto) ---------------------------------------------
+ * La cama de sfh-testman bajada en luminosidad hasta el azul marino casi
+ * negro que pide el producto. Matiz fijo en 265 a 268. Contraste medido en la
+ * Tarea 1 del plan; las cifras van en cada token que las necesita.
+ */
+.dark {
+  --background: oklch(0.13 0.03 266);
+  --foreground: oklch(0.985 0.002 248);
+  --card: oklch(0.175 0.034 266);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.175 0.034 266);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.922 0.015 265);
+  --primary-foreground: oklch(0.175 0.034 266);
+  --secondary: oklch(0.24 0.04 266);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.24 0.04 266);
+  /* 7.53:1 sobre la cama, 7.11 sobre tarjeta, 5.66 sobre fila en hover,
+     6.17 sobre --muted y 7.37 sobre el sidebar. */
+  --muted-foreground: oklch(0.7 0.03 265);
+  /* Fila en hover: visiblemente distinta de la cama. */
+  --accent: oklch(0.27 0.048 266);
+  --accent-foreground: var(--foreground);
+  /* Azul corporativo legible sobre la cama; el botón del login es
+     bg-brand text-background. */
+  --brand: oklch(0.68 0.17 259.5); /* 6.89:1 como etiqueta y bajo bg-background */
+  /* Acciones: 10.77, 9.82, 8.34 y 9.61:1 sobre la cama; ≥ 7.8 sobre tarjeta. */
+  --create: oklch(0.78 0.17 157);
+  --edit: oklch(0.77 0.118 245);
+  --view: oklch(0.74 0.145 295);
+  /* Coral, no rojo: el rojo no llega a AA en dark. Nunca es la única señal. */
+  --destructive: oklch(0.78 0.115 25);
+  /* Velo tintado, no línea gris. Separa tarjetas, filas y secciones; es
+     decoración (1.25:1) y no lo que identifica a un control. */
+  --border: oklch(0.8 0.06 267 / 14%);
+  /* Borde de los controles (campos, selects, botones outline y -subtle). La
+     referencia pedía 18 %, que da 1.37:1; aquí sube a 3.22:1 sobre la cama y
+     3.27 sobre tarjeta, el mínimo de WCAG 1.4.11 para el límite de un control. */
+  --input: oklch(0.85 0.06 267 / 45%);
+  --ring: oklch(0.62 0.13 259.5); /* 5.48:1 */
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --chart-pass: oklch(0.78 0.15 157);
+  --chart-fail: oklch(0.68 0.17 25);
+  --chart-blocked: oklch(0.78 0.15 78);
+  --chart-pending: oklch(0.52 0 0);
+  /* 4.33:1 sobre --card (el primer valor, oklch(0.4 0.05 266), daba 2.1:1). */
+  --chart-other: oklch(0.58 0.09 285);
+  --chart-sent: oklch(0.7 0.12 245);
+  --sidebar: oklch(0.15 0.032 266);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: oklch(0.175 0.034 266);
+  --sidebar-accent: oklch(0.24 0.04 266);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --sombra-flotante: 0 1px 2px oklch(0 0 0 / 35%), 0 24px 60px -24px oklch(0 0 0 / 86%);
+}
+
+/* --- Movimiento -----------------------------------------------------------
+ * Copiado de sfh-testman. Las auroras conservan el fondo del login.
+ * La revisión UX del dueño añade abajo indicadores ligados a carga y estado;
+ * las entradas y los indicadores respetan prefers-reduced-motion.
+ */
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes auth-brand-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auth-control-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-panel-brand {
+    transform-origin: top center;
+    animation: auth-brand-in 600ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  .auth-form > * {
+    animation: auth-control-in 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  }
+
+  .auth-form > :nth-child(1) {
+    animation-delay: 100ms;
+  }
+  .auth-form > :nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .auth-form > :nth-child(3) {
+    animation-delay: 200ms;
+  }
+  .auth-form > :nth-child(4) {
+    animation-delay: 250ms;
+  }
+}
+
+.auth-form-control {
+  transition:
+    transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    filter 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.auth-form-control:focus-within {
+  transform: translate3d(0, -2px, 0);
+  filter: drop-shadow(0 12px 18px color-mix(in oklch, var(--brand), transparent 88%));
+}
+
+/* Un solo barrido de luz sobre el botón del login al pasar o enfocar. */
+.auth-primary-action::after {
+  position: absolute;
+  inset-block: 0;
+  left: -45%;
+  width: 32%;
+  content: "";
+  pointer-events: none;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 32%), transparent);
+  transition: transform 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.auth-primary-action:is(:hover, :focus-visible)::after {
+  transform: translateX(470%) skewX(-20deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form-control:focus-within {
+    transform: none;
+  }
+  .auth-primary-action::after {
+    display: none;
+  }
+  .auth-primary-action:active {
+    transform: none;
+  }
+}
+
+@layer components {
+  /* Barra superior: la única superficie translúcida de la app (como en Numia). */
+  .vidrio {
+    background: color-mix(in oklab, var(--background) 86%, transparent);
+    backdrop-filter: saturate(135%) blur(18px);
+    -webkit-backdrop-filter: saturate(135%) blur(18px);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Encabezados en Space Grotesk por regla global, no por utilidad en cada
+     página. Una utilidad (font-mono) sigue ganando porque va en otra capa. */
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+  html {
+    @apply font-sans;
+    overscroll-behavior-x: none;
+  }
+  button,
+  a,
+  label,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="option"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Hierarchy and motion for the portal. Existing measured brand tokens stay
+   authoritative; motion never changes the position of a focused control. */
+@layer components {
+  .portal-illustration { display: block; height: auto; max-width: 100%; }
+  .figure-guide { stroke: var(--border); }
+  .figure-panel { fill: var(--card); stroke: color-mix(in oklab, var(--muted-foreground) 32%, var(--card)); }
+  .figure-line { stroke: var(--muted-foreground); opacity: .65; }
+  .figure-accent { stroke: var(--brand); }
+  .figure-soft { fill: color-mix(in oklab, var(--brand) 10%, var(--card)); }
+  .figure-dot { fill: var(--brand); }
+  .page-back a { font-size: 12px; border-radius: 6px; }
+  .page-back a:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+  .page-actions > [data-slot=button]:is([class*=border-create],[class*=border-edit]) { font-weight: 600; }
+  .dialog-form-body .form-section { background: transparent; }
+  .cn-toast { box-shadow: 0 8px 32px -12px rgb(0 0 0 / .28); }
+  .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .form-actions-note { margin-right: auto; font-size: 12px; color: var(--muted-foreground); }
+  [data-slot=sidebar-group-label] { font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+  [data-slot=sidebar-menu-button][data-active] { position: relative; }
+  [data-slot=sidebar-menu-button][data-active]::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: var(--brand); }
+  .data-table [data-slot=table-cell] { font-size: 13px; }
+  .data-table [data-slot=table-body] [data-slot=table-row]:nth-child(even):not([data-state=selected]):not(:hover) { background: color-mix(in oklab, var(--muted) 16%, var(--card)); }
+  .data-table [data-slot=table-cell] a:not([data-slot=button]) { font-weight: 600; }
+  .data-table [data-slot=table-cell] a:not([data-slot=button]):hover { color: var(--brand); }
+  .data-table [data-slot=table-cell] a:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: 3px; }
+  .mobile-table-row > [data-slot=entity-row] { border-radius: 0; box-shadow: none; --tw-ring-shadow: 0 0 #0000; }
+  .selection-list input:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .selection-list > li:has(input:checked) { background: color-mix(in oklab, var(--brand) 6%, var(--card)); }
+  .selection-list label { cursor: pointer; }
+  .selection-list > li { transition: background-color 150ms ease; }
+}
+
+@keyframes portal-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 639px) {
+  .dashboard-kpis .kpi-card { padding: 12px 10px; gap: 4px; }
+  .dashboard-kpis .kpi-label { font-size: 10px; }
+  .dashboard-kpis .kpi-label svg, .dashboard-kpis .kpi-arrow { display: none; }
+  .dashboard-kpis .kpi-value { font-size: 26px; }
+  .dashboard-kpis .kpi-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@keyframes figure-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes figure-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-content > :not([data-slot=dialog]):not([data-slot=sheet]) { animation: portal-enter 320ms cubic-bezier(.16,1,.3,1) backwards; }
+  .page-content > :nth-child(2) { animation-delay: 35ms; }
+  .page-content > :nth-child(3) { animation-delay: 70ms; }
+  .page-content > :nth-child(n+4) { animation-delay: 100ms; }
+  [data-slot=tabs-content]:not([hidden]) { animation: portal-enter 220ms ease-out; }
+  .figure-layer { animation: figure-enter 500ms cubic-bezier(.16,1,.3,1) 100ms backwards; }
+  .figure-layer-back { animation-delay: 30ms; }
+  .figure-seal { animation: figure-enter 500ms cubic-bezier(.16,1,.3,1) 200ms backwards; }
+  .figure-draw { animation: figure-draw 700ms ease-out 250ms backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Login (B2, de fel-wdc-v3): auroras de fondo bajo `motion-safe:` y entrada única de la tarjeta.
+   Con movimiento reducido, la regla de arriba las detiene. */
+@keyframes aurora-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, 3%, 0) scale(1.06); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Revisión UX del dueño: movimiento de carga y estado, siempre vinculado a la operación visible. */
+@keyframes ui-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ui-skeleton {
+  from { background-position: 180% 0; }
+  to { background-position: -80% 0; }
+}
+@keyframes service-beacon {
+  0%, 100% { background-color: color-mix(in oklch, currentColor 7%, var(--card)); }
+  50% { background-color: color-mix(in oklch, currentColor 12%, var(--card)); }
+}
+@keyframes license-confirm {
+  from { opacity: 0; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+.service-status-visual, .license-status-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 28px;
+  background: color-mix(in oklch, currentColor 7%, var(--card));
+  border: 1px solid color-mix(in oklch, currentColor 22%, transparent);
+}
+.service-status-visual {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-spinner { animation: ui-spin .9s linear infinite; }
+  .ui-skeleton-loading {
+    background-image: linear-gradient(105deg, transparent 25%, color-mix(in oklch, var(--foreground) 7%, transparent) 45%, transparent 65%);
+    background-size: 220% 100%;
+    animation: ui-skeleton 1.8s ease-in-out infinite;
+  }
+  .service-status-visual[data-running=true] { animation: service-beacon 2.8s ease-in-out infinite; }
+  .license-status-visual { animation: license-confirm .45s cubic-bezier(.16,1,.3,1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner, .ui-skeleton-loading, .license-status-visual, .service-status-visual { animation: none !important; }
+}
