@@ -24,7 +24,7 @@ nsis:
   oneClick: false
   perMachine: true
   allowToChangeInstallationDirectory: true
-  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+  artifactName: FEL-Costa-Rica-Setup-${version}-${arch}.${ext}
   createDesktopShortcut: true
   createStartMenuShortcut: true
   language: '3082'
@@ -32,4 +32,5 @@ linux:
   target:
     - target: AppImage
       arch: [x64]
+  artifactName: FEL-Costa-Rica-${version}.${ext}
   category: Office

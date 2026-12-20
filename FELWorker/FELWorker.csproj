@@ -7,7 +7,7 @@
     <AssemblyName>FELWorker</AssemblyName>
     <RootNamespace>FELWorker</RootNamespace>
     <!-- Debe coincidir con desktop/package.json y con la etiqueta de la release (lo verifica el workflow release.yml) -->
-    <Version>3.0.0</Version>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

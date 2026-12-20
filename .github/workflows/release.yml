@@ -2,8 +2,8 @@ name: Release (instaladores y paquete del servicio)
 
 # Se dispara al subir una etiqueta vX.Y.Z (por ejemplo: git tag v3.0.0 && git push origin v3.0.0).
 # Produce en la release de GitHub:
-#   - FEL.Guatemala-Setup-<version>-x64.exe         (instalador de Windows, cliente)
-#   - FEL.Guatemala-<version>.AppImage              (cliente de Linux)
+#   - FEL-Costa-Rica-Setup-<version>-x64.exe        (instalador de Windows, cliente)
+#   - FEL-Costa-Rica-<version>.AppImage             (cliente de Linux)
 #   - FELWorker-<version>-win-x64.zip               (servidor en Windows)
 #   - FELWorker-<version>-linux-x64.zip             (servidor en Linux)
 # Los instaladores no van firmados: Windows mostrará el aviso de SmartScreen (ver docs/INSTALACION.md).
@@ -165,6 +165,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${GITHUB_REF_NAME}" archivos/* \
-            --title "FEL Guatemala ${{ needs.preparar.outputs.version }}" \
+            --title "FEL Costa Rica ${{ needs.preparar.outputs.version }}" \
             --notes-file notas.md \
             --verify-tag
