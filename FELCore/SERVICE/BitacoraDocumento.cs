@@ -46,6 +46,15 @@ namespace FELWPF.SERVICE
                 new SqlParameter("@Mensaje", (object)mensaje ?? DBNull.Value));
         }
 
+        // Rechazo antes de enviar (datos incompletos, documento no encontrado en SAE...): no hay intento al certificador, así que la fila se crea aquí
+        public static void RegistrarRechazoLocal(string idTransaccion, string operacion, string mensaje)
+        {
+            Ejecutar("INSERT INTO [BITACORA_DOCUMENTO] (IdTransaccion, Certificador, Operacion, Estatus, Mensaje) VALUES (@Id, '', @Operacion, 'RECHAZADO', @Mensaje); SELECT 1;",
+                idTransaccion, "registrar el rechazo local",
+                new SqlParameter("@Operacion", operacion),
+                new SqlParameter("@Mensaje", (object)mensaje ?? DBNull.Value));
+        }
+
         private static void Ejecutar(string sql, string idTransaccion, string accion, params SqlParameter[] parametros)
         {
             try

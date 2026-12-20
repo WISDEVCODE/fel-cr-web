@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 FEL Costa Rica: facturación electrónica para Aspel SAE (SQL Server). Lee documentos pendientes de la base SAE de cada empresa, arma el XML de Hacienda v4.4, lo envía a un certificador y guarda el resultado en la base `FELCR`. Las pantallas de administración y el monitor son un cliente Electron que solo habla con la API local.
 
-Estado actual: la capa de datos y la administración están sobre el esquema legacy de este repo (`database/Legacy/`). El generador XML y el envío al certificador **son stubs** (`TransactionService`, `GeneradorFacturaElectronicaStub`, `CertificadorCrStub`): los documentos no se firman todavía.
+Estado actual: el ciclo completo está conectado contra un certificador **simulado** (`CertificadorCrSimulado`, `ServiceCore/CertificadorCr/`). La capa de datos usa el esquema legacy (`database/Legacy/`). No hay llamadas HTTP reales al certificador todavía.
 
 ## Comandos
 
@@ -30,8 +30,8 @@ La base de desarrollo es un SQL Server local (`127.0.0.1,1433`, usuario `aspel`)
 
 **Proyectos** (`FELCR.slnx`):
 - `FELCore` (netstandard2.0): DAO parametrizado (`DAO/`), modelos (`MODEL/`), servicios de administración y de transacciones (`SERVICE/`), seguridad de claves y cifrado (`SEGURIDAD/`).
-- `DTECore` (netstandard2.0): contrato del generador Hacienda (`Hacienda/IGeneradorHacienda`) y su stub.
-- `ServiceCore` (netstandard2.0): base `Service.cs` para certificadores y `CertificadorCr/CertificadorCrStub`.
+- `DTECore` (netstandard2.0): `Hacienda/ConstructorMakeXml` arma el JSON de makeXML y valida lo que falta antes de enviar; `DatosDocumento` es su entrada.
+- `ServiceCore` (netstandard2.0): `CertificadorCr/ICertificadorCr` (makeXML, consultahacienda, consultapdf) con `CertificadorCrSimulado`, y la base `Service.cs`.
 - `FELWorker` (net10.0): host, `SignWorker` (ciclo de firma), API JWT (`Api/`), migraciones EF y arranque (`Migraciones/`).
 - `FELCoreTests` (MSTest).
 - `desktop/`: Electron + React. Ver la sección de escritorio.
@@ -54,7 +54,13 @@ Mapeos que no son obvios:
 
 **Acceso a SAE.** La base SAE de cada empresa es `Company.DBSAE` y su sufijo `Company.SuffixTable`. Como no se pueden parametrizar nombres de base ni de tabla, cualquier consulta a SAE debe validar ambos con regex y armar los nombres con `QUOTENAME`, como hace `cusp_WIS_FEL_FACT_Get`.
 
-**Flujo de emisión (pendiente de implementar).** `SignWorker` → `TransactionService.Certificacion()` (stub) → debería leer pendientes con `FEL_GetPendings`, leer el documento con `cusp_FEL_WIS`, generar con `IGeneradorHacienda`, certificar con un `Service` de `ServiceCore`, y registrar request/respuesta en `BITACORA_DOCUMENTO`. Hoy el ciclo no cambia ningún documento.
+**Flujo de emisión** (`FELCore/SERVICE/TransactionService.cs`, llamado por `SignWorker`):
+1. Pendientes: `FEL_GetPendings` (Document `PENDIENTE`). Cada uno se reserva con un UPDATE condicional a `EN-PROCESO`.
+2. Líneas: `cusp_FEL_WIS` lee SAE. Si falla o no hay filas, o si `ConstructorMakeXml.Validar` encuentra datos faltantes (CABYS, identificación, consecutivo), queda `RECHAZADO` con el motivo y una fila propia en `BITACORA_DOCUMENTO` (`RegistrarRechazoLocal`).
+3. makeXML: se registra el request en bitácora y se llama al certificador. Código 1 guarda la clave en `UUID` y el XML sellado en `Sign` (`EN-PROCESO`). Otro código queda `RECHAZADO`. Si no hay respuesta, vuelve a `PENDIENTE`.
+4. DGT: cada ciclo consulta `consultahacienda` para los `EN-PROCESO`. `aceptado` pide el PDF (`consultapdf`), lo guarda en `RutaPDF` y deja `ACEPTADO`. `rechazado` deja `RECHAZADO`. `procesando` no cambia nada.
+
+El simulador: el receptor `000000000` devuelve código 28; un consecutivo que termina en `99` la DGT lo rechaza; la primera consulta de una clave responde `procesando`, la segunda `aceptado`. Modo en `Certificador:Modo` (solo `Simulado`).
 
 **API y permisos.**
 - Endpoints en `FELWorker/Api/*.cs`. Cada uno declara `RequireAuthorization(Permisos.X)`; las constantes están en `Contratos.cs` y las banderas del rol se traducen en `AuthEndpoints.PermisosDelRol`.

@@ -57,11 +57,11 @@ BEGIN
 		f.IMP_TOT4                                        AS TotalIVA,
 		LTRIM(RTRIM(cl.NOMBRE))                           AS ReceptorNombre,
 		LTRIM(RTRIM(cl.RFC))                              AS ReceptorIdentificacion,
-		CASE LEN(REPLACE(REPLACE(LTRIM(RTRIM(cl.RFC)),'' '',''''),''-'',''''))
-			WHEN 9 THEN ''01''
-			WHEN 10 THEN ''02''
-			WHEN 11 THEN ''03''
-			WHEN 12 THEN ''03''
+		CASE
+			WHEN ISNULL(REPLACE(LTRIM(RTRIM(cl.RFC)),''-'',''''),'''') LIKE ''%[^0-9]%'' THEN ''''
+			WHEN LEN(ISNULL(REPLACE(LTRIM(RTRIM(cl.RFC)),''-'',''''),'''')) = 9 THEN ''01''
+			WHEN LEN(ISNULL(REPLACE(LTRIM(RTRIM(cl.RFC)),''-'',''''),'''')) = 10 THEN ''02''
+			WHEN LEN(ISNULL(REPLACE(LTRIM(RTRIM(cl.RFC)),''-'',''''),'''')) IN (11, 12) THEN ''03''
 			ELSE ''''
 		END                                               AS ReceptorTipoIdentificacion,
 		LTRIM(RTRIM(cl.ESTADO))                           AS ReceptorProvincia,

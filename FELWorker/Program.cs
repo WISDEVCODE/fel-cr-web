@@ -32,6 +32,8 @@ if (args.Contains("--migrar-claves"))
 // La logica (FELCore) no lee appsettings: se le pasan los valores que usa.
 Configuracion.AppSettings["LogDirectory"] = builder.Configuration["LogDirectory"];
 Configuracion.AppSettings["RutaPDF"] = builder.Configuration["RutaPDF"];
+// Certificador de Costa Rica: "Simulado" (pruebas, sin red) es el unico modo disponible por ahora
+Configuracion.AppSettings["CertificadorModo"] = builder.Configuration["Certificador:Modo"] ?? "Simulado";
 
 // Primera configuracion (si falta Configuration.cfg), base FELCR, tablas y procedimientos. Sin esto no hay base.
 if (!FELWorker.Migraciones.ArranqueFel.Ejecutar(Configuracion.AppSettings["CfgPath"], Environment.UserInteractive && !Console.IsInputRedirected))
